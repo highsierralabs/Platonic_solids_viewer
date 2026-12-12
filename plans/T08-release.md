@@ -1,7 +1,7 @@
 ---
 id: T08-release
 title: Release - the release file, the README, the notices
-status: draft
+status: ready
 depends_on: [T07]
 owns: [README.md, THIRD-PARTY-NOTICES.md, docs/release/**, plans/T08-release.md]
 reads: [architecture.md, AGENTS.md, plans/README.md, docs/RUN_LOG.md, package.json]
