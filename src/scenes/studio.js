@@ -11,8 +11,8 @@
 //     so it touches the solid at its lowest point and never enters it.
 //   - a soft contact shadow round the base, and the legs in the table (the reflected ray
 //     is tested against them; the lamp in the table is the renderer's reflected ray).
-//   - a dark room behind: six soft out-of-focus lights (bokeh) that drift slowly, and two
-//     tall soft columns of light. scn_env carries the lights (cheaply) and the lamp's glow
+//   - a dark room behind: six round out-of-focus lights (bokeh) of a few sizes that drift
+//     a little. scn_env carries the lights (cheaply) and the lamp's glow
 //     on the table below, so the glass reflects them and they show dimly from inside.
 //
 // USAGE:  import { studio, studioStand, studioLights } from './studio.js';
@@ -79,24 +79,28 @@ export function studioStand(solidId) {
   return out;
 }
 
-// The backdrop lights: azimuth (radians, atan2(x, z)), elevation, and how far each drifts.
-// Placed so that two sit behind the lamp in the default view (yaw 0.6) and the rest round
-// the room, since the camera can orbit all the way.
+// The backdrop lights: out-of-focus round lights, as azimuth (radians, atan2(x, z)) and
+// elevation of the centre; their angular radii are scn_lightCos in the GLSL. F is the
+// direction the default view (yaw 0.6) looks in; a positive offset from it is to the left
+// on the screen. Placed so that the default view holds each light whole or not at all at
+// 1280x720 (half-width 0.6 rad, top edge 0.125 rad above the horizon), 412x915 (half-width
+// 0.315) and 915x412 (half-width 0.72), and none sits only behind the panel (offsets
+// right of -0.33 at 1280x720): three low over the lamp, three round the rest of the room.
 const F = -2.54;
 const LIGHTS = [
-  [F - 0.42, 0.13],
-  [F + 0.4, 0.3],
-  [F + 0.06, 0.62],
-  [F + 1.9, 0.22],
-  [F + 3.3, 0.36],
-  [F - 1.9, 0.16],
+  [F + 0.4, 0.06],
+  [F + 0.2, 0.09],
+  [F - 0.16, 0.06],
+  [F + 0.95, 0.1],
+  [F - 1.6, 0.2],
+  [F + 2.6, 0.15],
 ];
 
 export function studioLights(time) {
   const t = Number.isFinite(time) ? time : 0;
   return LIGHTS.map(([az0, el0], i) => {
-    const az = az0 + 0.07 * Math.sin(t * 0.045 + i * 1.7);
-    const el = el0 + 0.03 * Math.sin(t * 0.06 + i * 2.3);
+    const az = az0 + 0.025 * Math.sin(t * 0.045 + i * 1.7);
+    const el = el0 + 0.008 * Math.sin(t * 0.06 + i * 2.3);
     return [Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)];
   });
 }
@@ -110,18 +114,15 @@ uniform float uScnLegR[4];
 uniform vec3 uScnLight[6];
 
 const vec3 scn_lightCol[6] = vec3[6](
-  vec3(0.022, 0.075, 0.32),
-  vec3(0.26, 0.03, 0.23),
-  vec3(0.11, 0.04, 0.24),
-  vec3(0.022, 0.15, 0.22),
-  vec3(0.24, 0.03, 0.14),
-  vec3(0.22, 0.10, 0.022)
+  vec3(0.36, 0.045, 0.33),
+  vec3(0.16, 0.06, 0.36),
+  vec3(0.03, 0.11, 0.45),
+  vec3(0.03, 0.22, 0.3),
+  vec3(0.34, 0.045, 0.2),
+  vec3(0.3, 0.14, 0.03)
 );
-const float scn_lightCos[6] = float[6](0.991, 0.993, 0.996, 0.992, 0.993, 0.997);
-// the two tall columns, either side of the lamp in the default view (azimuths F - 0.5
-// and F + 0.45, as unit xz directions)
-const vec2 scn_colA = vec2(-0.0998, -0.9950);
-const vec2 scn_colB = vec2(-0.8683, -0.4961);
+// cosines of the lights angular radii: 0.03, 0.022, 0.03, 0.04, 0.045, 0.04 rad
+const float scn_lightCos[6] = float[6](0.99955, 0.99976, 0.99955, 0.9992, 0.99899, 0.9992);
 
 vec3 scn_env(vec3 rd) {
   vec3 c = vec3(0.006, 0.006, 0.011) * clamp(rd.y * 1.25, 0.0, 1.0);
@@ -141,19 +142,14 @@ vec3 scn_background(vec3 ro, vec3 rd) {
   // the far walls, faintly lit by the lamp: nothing at the horizon (where the table fades
   // to black, so no line shows), most a little above it, fading upward
   c += uLamp * (0.007 * smoothstep(0.0, 0.14, rd.y) * exp(-rd.y * 5.0));
-  float lift = smoothstep(0.0, 0.22, rd.y);
-  lift *= lift;
+  float lift = smoothstep(0.0, 0.01, rd.y);
   for (int i = 0; i < 6; i++) {
+    // a round out-of-focus light: an even disc with a soft edge and a slightly brighter rim
     float k = scn_lightCos[i];
     float f = clamp((dot(rd, uScnLight[i]) - k) / (1.0 - k), 0.0, 1.0);
-    float disc = smoothstep(0.0, 0.45, f) * 0.75 + 0.25 * f;
+    float disc = smoothstep(0.0, 0.5, f) * (0.75 + 0.25 * (1.0 - f));
     c += scn_lightCol[i] * disc * lift;
   }
-  vec2 h = rd.xz / max(length(rd.xz), 1e-6);
-  float tall = smoothstep(0.0, 0.035, rd.y) * smoothstep(1.1, 0.4, rd.y);
-  float a = clamp((dot(h, scn_colA) - 0.9988) / 0.0012, 0.0, 1.0);
-  float b = clamp((dot(h, scn_colB) - 0.9991) / 0.0009, 0.0, 1.0);
-  c += (vec3(0.02, 0.09, 0.28) * a * a + vec3(0.2, 0.03, 0.2) * b * b) * (tall * under);
   if (under < 1.0 && rd.y > 1e-4) {
     // the underside of the table, where the ray crosses it: the glow of the lamp through it
     vec2 q = ro.xz + rd.xz * ((uScnFloorY - ro.y) / rd.y);
@@ -164,6 +160,9 @@ vec3 scn_background(vec3 ro, vec3 rd) {
     float rq = length(q);
     float band = smoothstep(uScnBase.x - 0.012, uScnBase.x, rq) * (1.0 - smoothstep(uScnBase.y, uScnBase.y + 0.012, rq));
     c *= 1.0 - 0.85 * band * (1.0 - under);
+    // a faint sheen on the glass, strongest where it is seen at a grazing angle
+    float graze = 1.0 - clamp(rd.y, 0.0, 1.0);
+    c += uLamp * (0.012 * graze * graze * graze * (1.0 - under));
   }
   return c;
 }
@@ -297,6 +296,11 @@ bool scn_hit(vec3 ro, vec3 rd, out ScnHit h) {
   } else {
     h.color = light * vec3(0.5, 0.52, 0.56) + vec3(0.003, 0.003, 0.004);
     h.gloss = 0.12;
+    if (ro.y < uScnFloorY) {
+      // seen from below the table: dark rods against the lamp, no reflected LEDs
+      h.color *= 0.2;
+      h.gloss = 0.0;
+    }
   }
   return true;
 }

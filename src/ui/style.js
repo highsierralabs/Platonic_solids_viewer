@@ -33,7 +33,7 @@ html.psv-nocursor,html.psv-nocursor *{cursor:none!important}
 #psv-ui .psv-sliders{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 #psv-ui .psv-sliders>:only-child,#psv-ui .psv-sliders>:last-child:nth-child(odd){grid-column:1/-1}
 #psv-ui .psv-panel.psv-more{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
-#psv-ui .psv-title{position:absolute;top:${SAFE_T};left:${SAFE_L};max-width:calc(100% - 300px);margin:0;padding:8px 2px;font-size:12px;font-weight:600;letter-spacing:.12em;line-height:1.25;color:rgba(232,249,255,.62);pointer-events:none;text-shadow:0 0 8px rgba(0,0,0,.8)}
+#psv-ui .psv-title{position:absolute;top:${SAFE_T};left:${SAFE_L};max-width:calc(100% - 300px);white-space:nowrap;overflow:hidden;margin:0;padding:8px 2px;font-size:12px;font-weight:600;letter-spacing:.12em;line-height:1.25;color:rgba(232,249,255,.62);pointer-events:none;text-shadow:0 0 8px rgba(0,0,0,.8)}
 #psv-ui .psv-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:3px}
 #psv-ui .psv-label{color:#c0c2d2}
 #psv-ui .psv-val{color:#e8f9ff;font-variant-numeric:tabular-nums}
@@ -75,6 +75,7 @@ html.psv-nocursor,html.psv-nocursor *{cursor:none!important}
 #psv-ui .psv-panel{top:auto;left:${SAFE_L};right:${SAFE_R};bottom:${SAFE_B};width:auto;max-height:30vh;padding:0 12px 10px}
 #psv-ui .psv-title{font-size:11px;letter-spacing:.06em}
 }
+@media (max-width:479px){#psv-ui .psv-title{display:none}}
 @media (hover:none) and (pointer:coarse){#psv-ui .psv-keysec{display:none}}
 @media (prefers-reduced-motion:reduce){#psv-ui *,#psv-ui *::after{transition:none!important;animation:none!important}}
 `;

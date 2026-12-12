@@ -81,14 +81,16 @@ vec3 scn_nebula(vec3 rd, out float shade) {
   if (band < 0.004) return vec3(0.0);
   vec3 drift = vec3(uScnDrift, 0.0, uScnDrift * 0.6);
   vec3 q = rd * 2.2 + drift;
-  float w = psv_fbm3(q);
-  float n = psv_fbm3(q * 1.8 + vec3(w * 2.2, -w * 1.6, w));
-  float dens = smoothstep(0.36, 0.86, n * (0.7 + 0.45 * band)) * band;
-  float dust = smoothstep(0.52, 0.64, psv_fbm3(rd * 4.0 + vec3(3.1, -1.7, 0.4) - drift * 1.3 + w * 0.8));
+  // the turned octaves of psv_fbm3 gather nearer 0.5 than unturned ones: each field is
+  // stretched about 0.5 so that the clouds keep their contrast and their colours
+  float w = clamp(0.5 + 1.7 * (psv_fbm3(q) - 0.5), 0.0, 1.0);
+  float n = clamp(0.5 + 1.7 * (psv_fbm3(q * 1.8 + vec3(w * 2.2, -w * 1.6, w)) - 0.5), 0.0, 1.0);
+  float dens = smoothstep(0.34, 0.84, n * (0.7 + 0.45 * band)) * band;
+  float dust = smoothstep(0.5, 0.62, 0.5 + 1.7 * (psv_fbm3(rd * 4.0 + vec3(3.1, -1.7, 0.4) - drift * 1.3 + w * 0.8) - 0.5));
   shade = 1.0 - 0.85 * dust * band;
-  vec3 c = mix(vec3(0.07, 0.12, 0.6), vec3(0.55, 0.06, 0.42), smoothstep(0.38, 0.62, w));
-  c = mix(c, vec3(0.08, 0.5, 0.55), smoothstep(0.72, 0.95, n) * 0.5);
-  return c * (dens * dens * 0.3 + band * 0.005) * shade;
+  vec3 c = mix(vec3(0.06, 0.12, 0.65), vec3(0.6, 0.05, 0.45), smoothstep(0.4, 0.6, w));
+  c = mix(c, vec3(0.06, 0.5, 0.55), smoothstep(0.7, 0.92, n) * 0.55);
+  return c * (dens * dens * 0.36 + band * 0.005) * shade;
 }
 
 vec3 scn_background(vec3 ro, vec3 rd) {

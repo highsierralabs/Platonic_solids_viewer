@@ -1,7 +1,7 @@
 ---
 id: T07-polish
 title: Polish - the product as a person meets it
-status: in-progress
+status: done
 depends_on: [T06]
 owns: [plans/T07-polish.md]
 reads: [architecture.md, AGENTS.md, plans/README.md, src/**, tests/**, scripts/**]
@@ -289,7 +289,62 @@ with git.
   `tetra-d07.png`, controls hidden): at 0.5 the lattice is plainer and a black vanishing
   area shows in the middle; at 0.7 it is denser and reads as the lamp. Left as taste.
 
-## 9. Surprises and discoveries
+### Second pass
+
+- 11:15:05 started (the first pass is committed as 6e753c0; `solids-draw` was narrowed
+  by its owner in 2124cec: outside the outline a cell counts as lit only over luma 40,
+  past a tenth of the shorter side). Stills of this pass at 1280x720, 412x915 and
+  915x412 in `.tmp/T07/after2/` (`.tmp/T07/stills2.mjs`); working stills in
+  `.tmp/T07/p2a/`.
+- Whiter strips (third try, the first approach again, after the case's change). First
+  version: each LED sample's colour mixed toward its largest channel by its core's share,
+  in `rnd_lights`. Without a limit it paled the whole lattice (`p2a` stills, seen and
+  changed at once); limited to the first wall a ray meets (0.3 on the second) the near
+  strips were pale bars and the depth kept its colours. But it cost frame time: the worst
+  view 7.8 to 8.5 ms (8.6 with the work skipped on deeper bounces, 8.5 with dots left
+  out; 7.8 with the code switched off), over the 8 ms target. Kept version: once per
+  pixel on the first wall of the room loop, strips only, the light gathered there is
+  mixed toward its largest channel by RND_HOT 0.7 times smoothstep(0.4, 1.6, that
+  channel) (`src/render/trace.js`), so only the hot cores go white and the glow and every
+  deeper reflection keep their colour; strips wider and hotter again (RND_STRIP 0.017,
+  RND_STRIP_CORE 2.0). Worst view 7.8 to 7.9 ms. Dots keep their colour (the second
+  photograph's dots are saturated). `solids-draw` passes in all three engines.
+  Stills `after2/strips-neon-*`, `strips-ember-*`, `dots-neon-*`, `dots-ember-*`,
+  `inside-dodeca-*`.
+- Space lost its colour: the turned octaves (first pass) gather the noise nearer 0.5, so
+  the clouds had flattened. Each field is now stretched about 0.5 (times 1.7, clamped),
+  the density's window 0.36..0.86 to 0.34..0.84, the brightness 0.3 to 0.36, the colours
+  a little deeper, the teal 0.5 to 0.55 (`src/scenes/space.js`). Magenta and blue clouds
+  with teal and dark lanes again, no blocks (`after2/scene-space-1280x720`). Space cold
+  first picture 1.54 s.
+- Studio backdrop lights read as artifacts: the six lights are now small round discs of
+  a few sizes (radii 0.022 to 0.045 rad, an even disc with a soft edge and a slightly
+  brighter rim), three low over the lamp and three round the rest of the room, placed so
+  that the default view holds each whole or not at all at 1280x720, 412x915 and 915x412
+  and none sits only behind the panel (the placement and its arithmetic are in the
+  comment over LIGHTS in `src/scenes/studio.js`); their drift is smaller (0.025 rad
+  across, 0.008 up) so they stay so. The two tall columns are gone. Brighter colours, as
+  the discs are smaller.
+- Studio from below (one try): the legs seen from under the table are dark rods with no
+  reflected LEDs (colour times 0.2, gloss 0), and the table's underside has a faint sheen
+  of the lamp's colour, strongest at a grazing angle (`scn_background`). Kept: the
+  sparkling grey rods are gone and the glass reads as a plane (`after2/below-cube-*`,
+  `below-tetra-*`). Not the smoked glass (it would need the renderer to weight the lamp
+  behind the table).
+- Phone title on two lines: the name stays on one line (no wrap) and is left out under
+  480 px of width (`src/ui/style.js`).
+- The low left light at first sat at elevation 0.05 and its drift took it to 0.042: the
+  unit test `studio backdrop lights` requires every light above 0.05 (sin of the
+  elevation) and failed in the gate (11:33). Not the test's to change: the light now
+  sits at 0.06 (lowest 0.052). The first-minute look at 915x412 also moved it in and
+  down (offset 0.48 to 0.4), as it was cut by the top edge and touched the name there.
+- 11:34 on the final build: cold first picture, Chromium: studio 1.41 s, space 1.48 s,
+  void 0.87 s (earlier runs of this pass: 1.40 to 1.43, 1.48 to 1.54, 0.87 to 0.92).
+  Worst frame time (dodeca inside, dots, depth 1, 1920x1080) median 7.8 ms, p90 8.3.
+  `node scripts/verify.mjs --engine webkit --only one-file` PASS.
+- 11:33 `npm run gate`: plans 0.1 s, imports 0.1 s, tests 1.2 s (188 passed), build
+  0.1 s (101,213 bytes), verify 111.1 s (30 of 30): PASSED in 112.6 s.
+
 
 - `tests/unit/core/gl.test.mjs` refuses any quote in the shared GLSL text, comments
   included: an apostrophe in a comment fails it. Write GLSL comments without apostrophes.
@@ -319,6 +374,12 @@ with git.
   point, the phase is still 0); the show's and the camera's tests pass unchanged.
 - D4: the strips keep the light per unit length they had (see Progress): the case
   `solids-draw` bounds the glow past the outline, and its threshold is not this task's.
+  Superseded in the second pass: the case's owner narrowed it (2124cec), and the strips
+  are wider and hotter again.
+- D5 (second pass): the white-hot core is worked out once per pixel on the first wall,
+  from the light gathered there, not per LED sample: per sample it cost 0.7 ms in the
+  worst view (8.5 ms against the 8 ms target). The per-pixel form cannot tell a strip's
+  core from two strips crossing; at the first wall that is the same thing to the eye.
 
 ## 12. Outcomes and retrospective
 
@@ -334,21 +395,24 @@ Every item of the list, with what became of it (stills: `.tmp/T07/before/` and
   depth is also the contract file's DEFAULTS.
 - Stand missing from the table's reflection: legs done; the ring's image lies under it.
 - Table's reflection nearly as bright as the lamp: done (gloss 0.38 to 0.2; `out-tetra-412`).
-- Room above the horizon plain dark: done (wall wash, columns beside the lamp, smaller
-  backdrop lights; `hidden-later-1280`).
+- Room above the horizon plain dark: done (wall wash; in the second pass the columns gave
+  way to six small round out-of-focus lights placed for the default view at every size;
+  `after2/hidden-*`).
 - Stand's ring cut by the bottom edge: done (`first-still-1280`, `out-tetra-1280`,
   `.tmp/T07/land-915.png`).
 - From straight below the ring hides the lamp: done (the ring is not drawn from below;
   `below-cube-1280`).
-- Nebula blocky patches and soft lanes: done (`scene-space-1280`).
+- Nebula blocky patches and soft lanes: done; the colour it lost in the first pass is back
+  in the second (`after2/scene-space-1280x720`).
 - Phone sheet covers the lamp's lowest part: done (`panel-toggled-412`).
 - Help card lists keys on a phone: done on a touch screen (`help-412`).
 - Desktop notice over the reflection: done (`hidden-notice-1280`).
 - Black hole at the vanishing point at a low bounce limit: left, it would change what a
   check measures (D2; `depth0-1280`).
 - Grey haze on the upper glass: done (outer reflection 1.2 to 0.8).
-- Strips thinner and less white than the photograph: wider done; whiter left: two tries
-  failed (`solids-draw`; D4).
+- Strips thinner and less white than the photograph: done in the second pass (wider, and
+  the near strips white-hot at the core with the colour in the glow and the depth), after
+  `solids-draw` was narrowed by its owner.
 - Icosahedron inside at the highest depth, busy corners: left, taste: the corners are
   where five edges meet seen end-on in every reflection, as in a real lamp
   (`inside-icosa-deep-1280`).
@@ -381,7 +445,21 @@ Every item of the list, with what became of it (stills: `.tmp/T07/before/` and
 - Tetrahedron's legs thin: done (0.016 for every stand).
 - Dark studio very dark: done (as for the room above the horizon).
 
-The weakest state now, to my eye: the dark studio seen from below the table
+Second pass (11:15 to 11:36): whiter strips, the nebula's colour, round backdrop lights,
+the view from below, the phone's title (Progress, Second pass). The four items left
+after the first pass, as they stand now: whiter strips, done; the black hole at the
+lowest depth, left (it would change what `mirror-depth` measures); the tetrahedron's
+lattice, left as taste (`.tmp/T07/tetra-d05.png` against `tetra-d07.png`); the busy
+corners inside the icosahedron at the deepest setting, left as taste
+(`after/inside-icosa-deep-1280.png`).
+
+After the second pass the weakest state, to my eye, is still the studio from below, now
+much less so (dark legs, a sheen on the glass, the ring under them;
+`after2/below-cube-1280x720`): the table is a plane only by its sheen and glow. Next
+after it: the void with dots and a dark preset on the icosahedron (`after2/void-icosa-dots-*`),
+which is readable but dim in its lower half.
+
+The weakest state after the first pass, to my eye: the dark studio seen from below the table
 (`below-tetra-412`, `below-cube-1280`): the lamp is clear and the legs stand on the ring
 seen through the glass, but the table itself reads only as a soft glow. With more time:
 the table from below as smoked glass, a dim plane that also darkens the lamp seen through
