@@ -123,6 +123,8 @@ limit.
 - 09:21, T06 reported (its clock: 08:42 to 09:20): the entry point, 19 case modules (30 runs over the engines), twelve planted faults all caught; built file 94,149 bytes. The gate is red, 29 of 30: in WebKit the studio program does not link after about 19 s and the canvas stays black, and the cold first picture takes 18 to 20 s in Chromium and Firefox. The cause is in the renderer: the compiler inlines 18 copies of the LED chunk. T06 committed as it stands (plan in-progress); T01 reopened for the repair. About 130 active minutes
 - 09:23, T01 repair started (one Opus executor, alone): one copy of the room and one call site of the LED chunk. The evidence contract now names the 30 browser runs, one obligation for each of R1 to R10 (a72aad9)
 - 09:49, T01 repair reported (its clock: 09:22 to 09:46; one failed attempt that was too slow at run time, then the present form). Cold first picture: studio 1.2 to 1.4 s (was 18 to 20 s), void 0.8 s, space 2.4 to 2.6 s; the picture is the same within 1 of 255 on 40 stills; WebKit links and draws the studio. The orchestrator ran the gate through the runner: pass, all 35 required cases, 110 s (receipt 20261212T174716064Z-gate-5d0566). T06 closed. About 158 active minutes
+- 09:50, the stranger's-eyes pass started on a copy outside the build folder (Sonnet, with a browser). Meanwhile the orchestrator looked at six stills of the built product
+- 10:27, the stranger's pass reported (its clock: 09:50 to 10:24). What it saw of how the page was made, without looking: the file's name and size, element ids and classes, slider ranges, the fallback message in the accessibility tree, the address keys. Its "hard cut" on going inside was measured on the product and is not one. Twelve items joined the polish list, which now holds 35. About 196 active minutes
 
 **Waits on the operator.** One line each: asked at, answered at, what was asked, and
 from when to when nothing of the run was working. Only that idle part comes out.
@@ -154,6 +156,7 @@ outside this repository, in the review folder the local notes name.
 
 | Round | When | What was reviewed | Reviewer | Model as reported | Findings | Confirmed | Fixed in |
 |---|---|---|---|---|---|---|---|
+| Testing, not a round: the stranger's-eyes pass | 2026-12-12 10:24 (its last clock reading; started 09:50) | The built file at 598da41 plus the renderer repair (96,142 bytes), as a copy in a folder outside the build, with a small browser launcher and nothing else | A Claude subagent with a browser | Sonnet (as asked for on the call; the tool does not report it) | 9 findings and answers to six questions. No crash, blank picture or page error; the ten promises held as far as it could try them | 1 dismissed after measurement (the passage inside is animated: 145 frames over 0.9 s on the product, so the "hard cut" was its 150 ms sampling); 1 is the design's reading (the hide notice fades); the rest went to the polish list | T07 |
 
 ## Decisions made for the operator
 
