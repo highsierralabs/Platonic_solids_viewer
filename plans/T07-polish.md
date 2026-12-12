@@ -1,7 +1,7 @@
 ---
 id: T07-polish
 title: Polish - the product as a person meets it
-status: done
+status: in-progress
 depends_on: [T06]
 owns: [plans/T07-polish.md]
 reads: [architecture.md, AGENTS.md, plans/README.md, src/**, tests/**, scripts/**]

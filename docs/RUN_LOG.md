@@ -126,6 +126,7 @@ limit.
 - 09:50, the stranger's-eyes pass started on a copy outside the build folder (Sonnet, with a browser). Meanwhile the orchestrator looked at six stills of the built product
 - 10:27, the stranger's pass reported (its clock: 09:50 to 10:24). What it saw of how the page was made, without looking: the file's name and size, element ids and classes, slider ranges, the fallback message in the accessibility tree, the address keys. Its "hard cut" on going inside was measured on the product and is not one. Twelve items joined the polish list, which now holds 35. About 196 active minutes
 - 10:28, T07 (polish) started: one Opus executor, alone, nothing else running; a floor of 45 minutes and a deadline of 90
+- 11:08, T07 reported after 37 minutes by its clock (10:27 to 11:04), under the floor of 45: a first pass. 31 of 35 items done, 4 left (one for a check's threshold, one after two failed tries, two as taste). The orchestrator ran the gate through the runner (pass, 35 of 35, 111 s, receipt 20261212T190607696Z-gate-8d4104), looked at the after stills at both sizes and committed the pass. Built file 100,468 bytes. Next: the case solids-draw is narrowed by its owner (its 3% limit on glow outside the outline is what stopped whiter strips and has almost no room on the product as it is), then the same polish executor goes back. About 237 active minutes
 
 **Waits on the operator.** One line each: asked at, answered at, what was asked, and
 from when to when nothing of the run was working. Only that idle part comes out.
