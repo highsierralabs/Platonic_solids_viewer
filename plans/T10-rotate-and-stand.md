@@ -1,7 +1,7 @@
 ---
 id: T10-rotate-and-stand
 title: Auto-rotation opt-in; the studio's legs hidden from below
-status: in-progress
+status: done
 depends_on: [T09]
 owns: [plans/T10-rotate-and-stand.md]
 reads: [architecture.md, AGENTS.md, src/**, tests/**]
@@ -67,7 +67,7 @@ file copied when the operator agrees to release it.
   base's dark band; no leg or hub. The panel at the default address: "Auto-rotate" off
   above "Rotation speed 0.25".
 - [x] 2026-12-12 M3, up to the operator's word. `link-roundtrip` passes on the product; on a copy whose camera never folds the angle it fails (gaze 0.252 rad, 26% of cells), as before. On a copy with only the switch's own fold removed it still passes: the address writer folds on its own whenever it writes (D-16), so that fold is a second path, not a gap. README, `docs/BUILD.md`, `AGENTS.md`, D-20, D-21 written. The release file copied from the build (104,294 bytes, sha256 7f08318c...1344f3; `npm run release:check` passes) and `docs/screenshots/controls.jpg` taken again from it, showing the switch. Gate: pass, 130 s.
-- [ ] Commit, tag `platonic-solids-viewer-v1.1.0`, push (which republishes the site): waiting on the operator.
+- [x] 2026-12-12 15:09 to 15:12, on the operator's word ("Yes."): committed by owning plan (47a6543 to e49610d), the gate passed over the committed tree (130 s) and the release check, tagged `platonic-solids-viewer-v1.1.0`, pushed; Pages run 49038684143 succeeded; at 15:12 the site answered with 104,294 bytes whose sha256 is the release file's (7f08318c...1344f3).
 
 ## 10. Decision log
 
@@ -79,4 +79,4 @@ file copied when the operator agrees to release it.
 
 ## 12. Outcomes and retrospective
 
-Open until M3.
+Both changes are live in 1.1.0. Not verified: a real touch screen; no Codex review of this change (offered to the operator, not asked for).

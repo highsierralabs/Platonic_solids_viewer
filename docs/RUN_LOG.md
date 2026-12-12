@@ -392,3 +392,4 @@ done under plan T09; from here on commits and pushes are made only at their word
   lamp from below the base disappears as it obscures the view. The legs remain in view
   though. They should behave the same as the base." Done under plan T10 (D-20, D-21):
   not yet committed, released or pushed.
+- 2026-12-12 15:12. On the operator's word ("Yes."): released as `platonic-solids-viewer-v1.1.0` and pushed; the site serves the new release file (104,294 bytes, sha256 7f08318c...1344f3). No review round was run on this change.
