@@ -10,14 +10,14 @@ task branches are pushed.
 | Setting | Value |
 |---|---|
 | Branch cycle | Direct commits on `main` |
-| Who commits, and when | During the first build, up to tag `platonic-solids-viewer-v1.0.0`: the orchestrating agent commits each finished unit on its own, at the operator's standing request (the go-claude-go run started 2026-12-12). During a parallel wave only the orchestrator commits. After the release: only when the operator asks |
+| Who commits, and when | Only when the operator asks. (During the first build, up to tag `platonic-solids-viewer-v1.0.0`, the orchestrating agent committed each finished unit on its own, at the operator's standing request: the go-claude-go run of 2026-12-12. That request ended with the release) |
 | Commit unit | One finished plan milestone or task |
 | Id scheme | The subject opens with what the commit belongs to: `T05: ` or `T05 M2: ` for a plan's work, `RUN: ` for the run's own files (the design, the run log, the governance files; listed in `plans/README.md`). Enforced by `commit-msg` |
 | Attribution | Off |
 | Tag scheme | `platonic-solids-viewer-design-<n>` for the approved design and each approved revision of it; `platonic-solids-viewer-vX.Y.Z` for releases. Annotated, never moved |
 | Line endings | LF-normalized (`* text=auto eol=lf`) |
 | Gate command | `npm run gate`, which includes `node scripts/plans-check.mjs --unowned`. Before the foundation task has built the gate: `node scripts/plans-check.mjs --unowned` alone |
-| Who pushes, and when | The orchestrator, to the private remote `highsierralabs/Platonic_solids_viewer`, at milestones and at the release, as the operator's brief asked. After the release: only when the operator asks |
+| Who pushes, and when | Only when the operator asks, to the private remote `highsierralabs/Platonic_solids_viewer`. (During the first build the orchestrator pushed at milestones and at the release, as the operator's brief asked) |
 | A push publishes | Treated as yes, so the tree stays fit to publish. The remote is private; nothing is public |
 | Gate-then-amend | Off |
 | Parallel work | Shared tree. Each plan's `owns` list is its set of paths; the orchestrator holds RUN's |

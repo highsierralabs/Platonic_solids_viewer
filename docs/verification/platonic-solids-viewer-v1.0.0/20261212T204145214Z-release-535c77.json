@@ -1,0 +1,629 @@
+{
+  "schema": "gcg-assessment/2",
+  "id": "20261212T204145214Z-release-535c77",
+  "assessed": "2026-12-12T20:41:45.277Z",
+  "boundary": "release",
+  "mode": "observe",
+  "enforced": false,
+  "decision": "ready",
+  "eligible": true,
+  "blockers": [],
+  "obligations": [
+    {
+      "id": "gate-source",
+      "requirement": null,
+      "evidence": "check",
+      "outcome": "pass",
+      "receipt_outcome": "pass",
+      "missing_cases": [],
+      "attempt": null,
+      "applicability": "current",
+      "integrity": "ok",
+      "reasons": [
+        "all 35 required cases passed"
+      ],
+      "receipt": "20261212T203929877Z-gate-25d0d0",
+      "qualifications": [],
+      "earlier": [
+        {
+          "id": "20261212T155647338Z-gate-360b8a",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T164026424Z-gate-548cc6",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T174716064Z-gate-5d0566",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T190607696Z-gate-8d4104",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T193547917Z-gate-2e9ef0",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T202053278Z-gate-30d57c",
+          "outcome": "pass"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "gate-product",
+      "requirement": null,
+      "evidence": "check",
+      "outcome": "pass",
+      "receipt_outcome": "pass",
+      "missing_cases": [],
+      "attempt": null,
+      "applicability": "current",
+      "integrity": "ok",
+      "reasons": [
+        "all 35 required cases passed"
+      ],
+      "receipt": "20261212T203929877Z-gate-25d0d0",
+      "qualifications": [],
+      "earlier": [
+        {
+          "id": "20261212T155647338Z-gate-360b8a",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T164026424Z-gate-548cc6",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T174716064Z-gate-5d0566",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T190607696Z-gate-8d4104",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T193547917Z-gate-2e9ef0",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T202053278Z-gate-30d57c",
+          "outcome": "pass"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "r1-cases",
+      "requirement": "R1",
+      "evidence": "check",
+      "outcome": "pass",
+      "receipt_outcome": "pass",
+      "missing_cases": [],
+      "attempt": null,
+      "applicability": "current",
+      "integrity": "ok",
+      "reasons": [
+        "all 35 required cases passed"
+      ],
+      "receipt": "20261212T203929877Z-gate-25d0d0",
+      "qualifications": [],
+      "earlier": [
+        {
+          "id": "20261212T155647338Z-gate-360b8a",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T164026424Z-gate-548cc6",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T174716064Z-gate-5d0566",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T190607696Z-gate-8d4104",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T193547917Z-gate-2e9ef0",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T202053278Z-gate-30d57c",
+          "outcome": "pass"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "r2-cases",
+      "requirement": "R2",
+      "evidence": "check",
+      "outcome": "pass",
+      "receipt_outcome": "pass",
+      "missing_cases": [],
+      "attempt": null,
+      "applicability": "current",
+      "integrity": "ok",
+      "reasons": [
+        "all 35 required cases passed"
+      ],
+      "receipt": "20261212T203929877Z-gate-25d0d0",
+      "qualifications": [],
+      "earlier": [
+        {
+          "id": "20261212T155647338Z-gate-360b8a",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T164026424Z-gate-548cc6",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T174716064Z-gate-5d0566",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T190607696Z-gate-8d4104",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T193547917Z-gate-2e9ef0",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T202053278Z-gate-30d57c",
+          "outcome": "pass"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "r3-cases",
+      "requirement": "R3",
+      "evidence": "check",
+      "outcome": "pass",
+      "receipt_outcome": "pass",
+      "missing_cases": [],
+      "attempt": null,
+      "applicability": "current",
+      "integrity": "ok",
+      "reasons": [
+        "all 35 required cases passed"
+      ],
+      "receipt": "20261212T203929877Z-gate-25d0d0",
+      "qualifications": [],
+      "earlier": [
+        {
+          "id": "20261212T155647338Z-gate-360b8a",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T164026424Z-gate-548cc6",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T174716064Z-gate-5d0566",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T190607696Z-gate-8d4104",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T193547917Z-gate-2e9ef0",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T202053278Z-gate-30d57c",
+          "outcome": "pass"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "r4-cases",
+      "requirement": "R4",
+      "evidence": "check",
+      "outcome": "pass",
+      "receipt_outcome": "pass",
+      "missing_cases": [],
+      "attempt": null,
+      "applicability": "current",
+      "integrity": "ok",
+      "reasons": [
+        "all 35 required cases passed"
+      ],
+      "receipt": "20261212T203929877Z-gate-25d0d0",
+      "qualifications": [],
+      "earlier": [
+        {
+          "id": "20261212T155647338Z-gate-360b8a",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T164026424Z-gate-548cc6",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T174716064Z-gate-5d0566",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T190607696Z-gate-8d4104",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T193547917Z-gate-2e9ef0",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T202053278Z-gate-30d57c",
+          "outcome": "pass"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "r5-cases",
+      "requirement": "R5",
+      "evidence": "check",
+      "outcome": "pass",
+      "receipt_outcome": "pass",
+      "missing_cases": [],
+      "attempt": null,
+      "applicability": "current",
+      "integrity": "ok",
+      "reasons": [
+        "all 35 required cases passed"
+      ],
+      "receipt": "20261212T203929877Z-gate-25d0d0",
+      "qualifications": [],
+      "earlier": [
+        {
+          "id": "20261212T155647338Z-gate-360b8a",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T164026424Z-gate-548cc6",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T174716064Z-gate-5d0566",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T190607696Z-gate-8d4104",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T193547917Z-gate-2e9ef0",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T202053278Z-gate-30d57c",
+          "outcome": "pass"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "r6-cases",
+      "requirement": "R6",
+      "evidence": "check",
+      "outcome": "pass",
+      "receipt_outcome": "pass",
+      "missing_cases": [],
+      "attempt": null,
+      "applicability": "current",
+      "integrity": "ok",
+      "reasons": [
+        "all 35 required cases passed"
+      ],
+      "receipt": "20261212T203929877Z-gate-25d0d0",
+      "qualifications": [],
+      "earlier": [
+        {
+          "id": "20261212T155647338Z-gate-360b8a",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T164026424Z-gate-548cc6",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T174716064Z-gate-5d0566",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T190607696Z-gate-8d4104",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T193547917Z-gate-2e9ef0",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T202053278Z-gate-30d57c",
+          "outcome": "pass"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "r7-cases",
+      "requirement": "R7",
+      "evidence": "check",
+      "outcome": "pass",
+      "receipt_outcome": "pass",
+      "missing_cases": [],
+      "attempt": null,
+      "applicability": "current",
+      "integrity": "ok",
+      "reasons": [
+        "all 35 required cases passed"
+      ],
+      "receipt": "20261212T203929877Z-gate-25d0d0",
+      "qualifications": [],
+      "earlier": [
+        {
+          "id": "20261212T155647338Z-gate-360b8a",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T164026424Z-gate-548cc6",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T174716064Z-gate-5d0566",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T190607696Z-gate-8d4104",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T193547917Z-gate-2e9ef0",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T202053278Z-gate-30d57c",
+          "outcome": "pass"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "r8-cases",
+      "requirement": "R8",
+      "evidence": "check",
+      "outcome": "pass",
+      "receipt_outcome": "pass",
+      "missing_cases": [],
+      "attempt": null,
+      "applicability": "current",
+      "integrity": "ok",
+      "reasons": [
+        "all 35 required cases passed"
+      ],
+      "receipt": "20261212T203929877Z-gate-25d0d0",
+      "qualifications": [],
+      "earlier": [
+        {
+          "id": "20261212T155647338Z-gate-360b8a",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T164026424Z-gate-548cc6",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T174716064Z-gate-5d0566",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T190607696Z-gate-8d4104",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T193547917Z-gate-2e9ef0",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T202053278Z-gate-30d57c",
+          "outcome": "pass"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "r9-cases",
+      "requirement": "R9",
+      "evidence": "check",
+      "outcome": "pass",
+      "receipt_outcome": "pass",
+      "missing_cases": [],
+      "attempt": null,
+      "applicability": "current",
+      "integrity": "ok",
+      "reasons": [
+        "all 35 required cases passed"
+      ],
+      "receipt": "20261212T203929877Z-gate-25d0d0",
+      "qualifications": [],
+      "earlier": [
+        {
+          "id": "20261212T155647338Z-gate-360b8a",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T164026424Z-gate-548cc6",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T174716064Z-gate-5d0566",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T190607696Z-gate-8d4104",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T193547917Z-gate-2e9ef0",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T202053278Z-gate-30d57c",
+          "outcome": "pass"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "r10-cases",
+      "requirement": "R10",
+      "evidence": "check",
+      "outcome": "pass",
+      "receipt_outcome": "pass",
+      "missing_cases": [],
+      "attempt": null,
+      "applicability": "current",
+      "integrity": "ok",
+      "reasons": [
+        "all 35 required cases passed"
+      ],
+      "receipt": "20261212T203929877Z-gate-25d0d0",
+      "qualifications": [],
+      "earlier": [
+        {
+          "id": "20261212T155647338Z-gate-360b8a",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T164026424Z-gate-548cc6",
+          "outcome": "inconclusive"
+        },
+        {
+          "id": "20261212T174716064Z-gate-5d0566",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T190607696Z-gate-8d4104",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T193547917Z-gate-2e9ef0",
+          "outcome": "pass"
+        },
+        {
+          "id": "20261212T202053278Z-gate-30d57c",
+          "outcome": "pass"
+        }
+      ],
+      "required": true
+    },
+    {
+      "id": "release-file-is-the-build",
+      "requirement": "R10",
+      "evidence": "check",
+      "outcome": "pass",
+      "receipt_outcome": "pass",
+      "missing_cases": [],
+      "attempt": null,
+      "applicability": "current",
+      "integrity": "ok",
+      "reasons": [
+        "104007 bytes, measured"
+      ],
+      "receipt": "20261212T204139529Z-release-file-2245ed",
+      "qualifications": [],
+      "earlier": [],
+      "required": true
+    },
+    {
+      "id": "phone-report",
+      "requirement": null,
+      "evidence": "observation",
+      "outcome": "not_run",
+      "receipt_outcome": null,
+      "missing_cases": [],
+      "attempt": null,
+      "applicability": "none",
+      "integrity": "ok",
+      "reasons": [
+        "no reported observation"
+      ],
+      "receipt": null,
+      "qualifications": [],
+      "earlier": [],
+      "required": false
+    }
+  ],
+  "receipts": [
+    "20261212T203929877Z-gate-25d0d0",
+    "20261212T204139529Z-release-file-2245ed"
+  ],
+  "exceptions": [],
+  "coverage": {
+    "covered": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9",
+      "R10"
+    ],
+    "manual": [],
+    "unknown": []
+  },
+  "open_items": [],
+  "plans": [
+    {
+      "id": "T00-foundation",
+      "status": "done"
+    },
+    {
+      "id": "T01-renderer",
+      "status": "done"
+    },
+    {
+      "id": "T02-scenes",
+      "status": "done"
+    },
+    {
+      "id": "T03-leds-sound",
+      "status": "done"
+    },
+    {
+      "id": "T04-camera-input",
+      "status": "done"
+    },
+    {
+      "id": "T05-ui-show",
+      "status": "done"
+    },
+    {
+      "id": "T06-integration",
+      "status": "done"
+    },
+    {
+      "id": "T07-polish",
+      "status": "done"
+    },
+    {
+      "id": "T08-release",
+      "status": "done"
+    }
+  ],
+  "incomplete_runs": [],
+  "pending_observations": [],
+  "invalid_receipts": [],
+  "untied_runs": []
+}

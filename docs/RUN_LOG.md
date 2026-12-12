@@ -134,6 +134,8 @@ limit.
 - 12:07, the product repairs reported (its clock: 11:46 to 12:06): ten findings repaired, each with a unit test seen failing on the code before (207 unit tests, were 188), the two touch and link blockers and the microphone race shown before and after on the built product; no failed repair. Committed by owning plan. The six cases started (one Opus executor, 40 minutes allowed)
 - 12:23, the cases reported (its clock: 12:08 to 12:20): six cases changed, each failing on its planted fault and passing on the product; the old form of each passed on the same fault. The orchestrator ran the gate through the runner: pass, 35 of 35, 130 s (receipt 20261212T202053278Z-gate-30d57c). Built file 104,007 bytes. The confirmation round is sent. About 316 active minutes
 - 12:31, the confirmation returned (output written 12:27, model as reported `gpt-6.2-astra`) and was triaged; its one finding that could have mattered at once, an address rewritten while the lamp turns, was measured on the product. Nothing blocks; the reserve is not used; the product is frozen at 93feeb9. Meanwhile the orchestrator inspected eight contact sheets of the frozen product (every solid, setting and LED style, outside and inside, at 1280x720 and 412x915; `.tmp/RUN/insp2/`): nothing wrong by the design's list. Next: the release task's second milestone. About 324 active minutes
+- 12:39, the release task reported done (its clock: 12:31 to 12:39): README brought up to date with the review and a list of known limits; the release file in place, 104,007 bytes, the built file byte for byte. Committed. Every plan is done
+- 12:42, the gate and the release-file check run through the runner on the release candidate (pass, pass); the assessment made once: ready. Closeout written at 12:43. About 332 active minutes
 
 **Waits on the operator.** One line each: asked at, answered at, what was asked, and
 from when to when nothing of the run was working. Only that idle part comes out.
@@ -194,8 +196,13 @@ fault of the change. Added when they happen.
 
 | Id | When | What happened | What it cost | How it stands |
 |---|---|---|---|---|
-
-None so far.
+| I-01 | 07:54 to 12:20 | Shell heredocs were used to write or patch files by the orchestrator and by four executors, against the local rule; one (a Python heredoc in T06) halved a backslash and broke a case's description | A syntax error found at once and fixed; the rest applied cleanly | Closed. Later briefs said so in stronger words |
+| I-02 | 07:56, 11:45 and 12:43 | The orchestrator three times wrote a time a few minutes ahead of the clock (08:00, 11:50, and 12:45 in this closeout) | Three corrections | Corrected in the next commit each time |
+| I-03 | 09:22 | The first measurement of WebKit on the studio before the renderer repair hung until its 400 s watchdog (the program did not link: the defect itself) | About 7 minutes of that executor's time | Closed with the repair |
+| I-04 | 11:08 | The polish executor reported at 37 minutes, under its floor of 45 | One more pass (20 minutes), which the floor exists to cause | Closed: 57 minutes in all |
+| I-05 | 12:39 | At the release the orchestrator ran the gate through the runner although `status` already showed its evidence current | One gate run, about 130 s | Noted for the pilot |
+| I-06 | 12:06 | The repair executor's report said the address would not be rewritten while the lamp turns; the tree does rewrite it. The orchestrator's check (unit tests, the gate) did not show it; the confirmation round did | None to the product (D-17); a claim in a report stood for 20 minutes | Measured and recorded |
+| I-07 | 11:08 | A status change to `plans/T07-polish.md` was committed under a `RUN:` subject with the run log, not under `T07:` | Nothing | Left as it is: history is not rewritten |
 
 ## Resumptions
 
@@ -204,4 +211,150 @@ None so far.
 
 ## Closeout
 
-Not yet written.
+| | |
+|---|---|
+| How the run ended | Complete. Every requirement R1 to R10 is met and shown by the gate's cases, or rests on an inspection the approved design names; no blocker is open; the review the agreement calls for is done (one round and one confirmation; the reserve unused). No design change request was raised |
+| Closeout written | 2026-12-12 12:43 (PST) |
+| Active time | About 332 minutes (07:07 to 12:43, less about 4 minutes idle in the two waits on the operator). No ceiling was named |
+| Review | 2 of 2 rounds used, both by Codex as `gpt-6.2-astra` (read from each output's header); the reserve (a third request) unused. Findings counted once: 10 product defects there from the start, all repaired (3 of them blockers); 2 statements out of date, corrected; 2 kept by decision (D-13, D-15); 9 faults in checks from round 1 (6 repaired, 3 written down). The confirmation found the repairs of 5 product defects and 4 checks incomplete at an edge, and 7 side effects of the repairs (6 in the product, 1 in a check): none blocks, none was repaired, all are written down. Before the round: one stranger's-eyes pass (testing, 9 findings), and one defect found at integration by the gate itself (the shader's compile time), repaired before any review |
+| Release tag | `platonic-solids-viewer-v1.0.0` |
+| Gate | `npm run gate` over the release candidate (the commit this closeout follows, with the release file in place): pass, all 35 required cases (5 members, 30 browser runs of 19 cases), 129 s, receipt 20261212T203929877Z-gate-25d0d0 |
+| Release checks | `npm run release:check`: the release file is the built file (104,007 bytes, sha256 56fab236...46abdb), by the release task at 12:38; and the runner's own measurement of the same (`release-file`, receipt 20261212T204139529Z-release-file-2245ed): pass |
+| Evidence assessment | `20261212T204145214Z-release-535c77`: decision ready. Observe mode: it authorized nothing, and covers only the obligations listed below |
+| Usage at finish | Weekly meter 19% (14% at the start), read at 12:42 from this session's own usage file; the statusline cache was stale (written 07:05) and still said 14%. Session cost 118.34 USD from the same file (2.07 at the start). Partial: whether that figure counts the subagents is not known, and the reviewer (Codex) is on another subscription and is not in it |
+| Tools installed on the machine | None. The two pinned development packages are in the build's own `node_modules`; Playwright used browsers already in its cache. A copy of the built file, of those two packages and of a launcher script was put in the session's scratch folder for the stranger's pass |
+
+**Design drift** (`git diff platonic-solids-viewer-design-1 -- architecture.md`: 8 lines added, 1
+removed). No approved change: no DC was raised. One sentence of §3 was reworded (the rule
+on `src/core` and WebGL, D-14). Six decision-log entries were added: D-13 (a still is saved
+at full light), D-14, D-15 (a link does not hold an animation's instant), D-16 (the turn is
+folded into the stored yaw), D-17 (the address follows a turning lamp four times a second,
+an unintended effect that was kept) and D-18 (two starting values not held: the first
+picture takes 0.9 to 1.5 s against a target of under 1 s, and nineteen faults were planted
+against a figure of twelve). The "What is agreed" table and the requirements are as approved.
+
+**Verified, and how.**
+
+- The gate, run by the orchestrator through the evidence runner on the release candidate:
+  plans-check with `--unowned`, the import rules, 207 unit tests, the build (104,007 bytes),
+  and 30 browser runs of 19 cases on the built file: 19 in Chromium on the GPU at 1280x720,
+  6 in Firefox and 4 in WebKit at 640x360, 1 on the file's bytes. Each case's method and
+  margins are in its own `description` (`node scripts/verify.mjs --list`).
+- Each case has been seen to fail: nineteen planted faults in all (the table in
+  `plans/T06-integration.md`), except four cases never tried against a planted product
+  fault: `sound-unavailable`, `zoom-inside`, `fullscreen`, `link-garbage`.
+- The release file is byte for byte the built file (`npm run release:check`, and the
+  runner's own measurement).
+- Inspections by the orchestrator (not a person's report; no receipt): eight contact
+  sheets of the frozen product at 93feeb9, every solid in each setting in both LED styles,
+  outside and inside, at 1280x720 and 412x915 (`.tmp/RUN/insp2/`, ignored scratch), plus
+  the polish task's before and after stills. Nothing wrong by the design's list: every
+  lattice recedes, every edge has LEDs, no stand floats or cuts the solid, no setting
+  washes out the lamp. The near strips are white-hot with coloured glow, as in the first
+  photograph; the cube in rainbow dots is close to the second.
+- The passage inside was sampled on the product: 145 frames in motion over 0.9 s before
+  polish slowed it further; no blank frame.
+- A stranger's-eyes pass (a Sonnet subagent with a browser, on a copy outside the build,
+  35 minutes, three engines, desktop and phone sizes): no crash, blank picture or page
+  error; its findings went to the polish list.
+- The evidence assessment (observe mode; it covers only what it lists):
+
+| Obligation | Requirement | Needed | Outcome | Evidence | Receipt | Notes |
+|---|---|---|---|---|---|---|
+| gate-source | - | yes | pass | current | 20261212T203929877Z-gate-25d0d0 | N1; H1 |
+| gate-product | - | yes | pass | current | 20261212T203929877Z-gate-25d0d0 | N1; H1 |
+| r1-cases | R1 | yes | pass | current | 20261212T203929877Z-gate-25d0d0 | N1; H1 |
+| r2-cases | R2 | yes | pass | current | 20261212T203929877Z-gate-25d0d0 | N1; H1 |
+| r3-cases | R3 | yes | pass | current | 20261212T203929877Z-gate-25d0d0 | N1; H1 |
+| r4-cases | R4 | yes | pass | current | 20261212T203929877Z-gate-25d0d0 | N1; H1 |
+| r5-cases | R5 | yes | pass | current | 20261212T203929877Z-gate-25d0d0 | N1; H1 |
+| r6-cases | R6 | yes | pass | current | 20261212T203929877Z-gate-25d0d0 | N1; H1 |
+| r7-cases | R7 | yes | pass | current | 20261212T203929877Z-gate-25d0d0 | N1; H1 |
+| r8-cases | R8 | yes | pass | current | 20261212T203929877Z-gate-25d0d0 | N1; H1 |
+| r9-cases | R9 | yes | pass | current | 20261212T203929877Z-gate-25d0d0 | N1; H1 |
+| r10-cases | R10 | yes | pass | current | 20261212T203929877Z-gate-25d0d0 | N1; H1 |
+| release-file-is-the-build | R10 | yes | pass | current | 20261212T204139529Z-release-file-2245ed | 104007 bytes, measured |
+| phone-report | - | no | not_run | none | - | no reported observation |
+
+Notes that rows of one receipt share, each printed once (Q a qualification, N a reason, H earlier receipts of the same check or obligation):
+
+Receipt 20261212T203929877Z-gate-25d0d0:
+- N1 (all 12 rows of this receipt): all 35 required cases passed
+- H1, earlier (all 12 rows of this receipt): inconclusive (20261212T155647338Z-gate-360b8a), inconclusive (20261212T164026424Z-gate-548cc6), pass (20261212T174716064Z-gate-5d0566), pass (20261212T190607696Z-gate-8d4104), pass (20261212T193547917Z-gate-2e9ef0), pass (20261212T202053278Z-gate-30d57c)
+
+Requirements with an obligation: R1, R2, R3, R4, R5, R6, R7, R8, R9, R10.
+Requirements with no obligation: none.
+
+**Not verified, and why.**
+
+- A real phone or tablet: none here. Touch was driven by synthetic events in Chromium.
+  How it feels and how fast it runs on the operator's Android devices is theirs to report
+  (the obligation `phone-report` is registered and has no report).
+- The microphone with real sound in a room: checked with a WAV as a fake microphone in
+  Chromium (the picture's brightness follows the page's own level, correlation 0.98 to
+  0.99) and Firefox's fake stream. On a phone the browser offers the microphone only to
+  a page served over https or opened from the device.
+- Safari on Apple hardware: only Playwright's WebKit on Windows, which has no microphone.
+- Full screen's window size: headless Chromium and WebKit do not resize.
+- That the lattice is geometrically right beyond a cube seen face on: it rests on the
+  inspections.
+- Failure paths read by the reviewer and not exercised on a device: render targets larger
+  than the GPU's limits, a refused render target, a shader that fails to compile.
+- A long unattended run of the auto show: the longest watched was about half a minute.
+  The design named a ten-minute inspection of one; it was not done.
+
+**Unfinished or uncertain.** Each with what would settle it.
+
+- Two fingers inside the lamp. As browsers deliver touch moves, two fingers moved
+  together stay inside; if one finger's move and the other's fall in different frames, a
+  momentary change of the gap by a tenth still comes out (confirmation round, finding 3).
+  Settled by: trying it on the phone. The knob is `PUSH` in `src/input/gestures.js`.
+- A button opened with Tab and Enter that changes no setting (Help, Full screen, Save PNG,
+  Copy link) does not pause the auto show. Settled by: a poke on the controls' `click`.
+- The address is rewritten about four times a second while the lamp turns by itself
+  (D-17). Settled by: the operator's word on whether that is wanted; the alternative is
+  to write it only when the turn stops.
+- A link does not hold the instant an animation was frozen at (D-15). Settled by: a new
+  address key for the LED clock, if wanted.
+- Smaller edges written down from the confirmation round: Copy link during a flick stops
+  the flick; the last move of a pinch within a frame of the lift is lost; an address that
+  changes no view key during a flick does not stop the momentum; three renderer failure
+  paths (a clamped target's aspect, a failed target size remembered until a resize, a
+  still saved after a skipped draw); and limits of six checks (`link-roundtrip`,
+  `scenes-differ`, `gesture-hygiene`, `hide-controls`, `mirror-depth`,
+  `patterns-animate`, `sound-follows`, one renderer unit test). The triage of both
+  rounds is with the review files, outside the repository.
+- Polish left three items: the dark centre at the lowest depth setting (a check measures
+  it), and two matters of taste for the operator: the tetrahedron's lattice reads as
+  tangled at the default depth (stills `.tmp/T07/tetra-d05.png` and `tetra-d07.png`), and
+  the corners inside the icosahedron are busy at the deepest setting. The state the
+  polish executor and the orchestrator find weakest is the dark studio seen from below
+  the table, and from outside the tetrahedron.
+- The first picture takes 1.4 to 1.5 s in the studio and in space (D-18).
+
+**The evidence harness, for the pilot.** Runner 0.4.0, observe mode. Eight runs were made
+through it: seven of the gate, one of the release file. The two gate receipts before the
+entry point existed are `inconclusive`, as they should be (the gate was in fixture mode
+and said so in two qualifications the policy does not permit). No receipt went stale for
+a wrong reason and nothing had to be worked round. The contract was written twice: when
+the foundation was done (the gate and the release file only), and again when integration
+had named its cases (one obligation for each requirement); the design's table had asked
+for that. One run more than needed: at the release the gate's evidence was already
+current when the orchestrator ran it again (I-05). Review rounds: two, both called for by
+the agreement; round 1 gave 14 findings in the product or the design and 9 in checks;
+round 2 gave 5 partly-fixed and 6 new in the product, 4 partly-fixed and 1 new in checks.
+No defect has come to light since the rounds stopped. A gate run takes 129 to 130 s by
+its receipts (110 s before the review's cases).
+
+**Waiting on the operator.**
+
+- A look at it on the phone and the tablet, two fingers inside the lamp first, and the
+  microphone with music (from a page the phone trusts: https, or the file opened on the
+  device).
+- The three choices above: the address following a turning lamp (D-17), the frozen
+  instant in a link (D-15), and the two matters of taste from polish.
+- A licence, and whether the repository stays private: nothing is public and no licence
+  file exists.
+- A row and a section for this build in the workspace's `CLAUDE.md`: proposed in the
+  closing report, not written.
+- From here on, commits and pushes only when asked (the profile says so).

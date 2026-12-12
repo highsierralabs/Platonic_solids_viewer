@@ -1,0 +1,65 @@
+{
+  "schema": "gcg-receipt/1",
+  "runner": "gcg-evidence 0.4.0",
+  "id": "20261212T204139529Z-release-file-2245ed",
+  "kind": "check",
+  "check": "release-file",
+  "adapter": "artifact",
+  "definition_digest": "e2e0c1064a5b4cd63264b041db2245294598bf1a4c734dcf639df2a716201eae",
+  "policy_digest": "6824e37b4cbbe8e0e8f5da724e734fcf810fadf47899247df072322856b44825",
+  "contract_digest": "300e20594fcccda28281a71e1a361346fbffea0d0c64f0495567ea170be48497",
+  "command": null,
+  "cwd": ".",
+  "measurement": {
+    "bytes": 104007,
+    "sha256": "56fab236313e68ec8dc3c05d9913da9fd07664c3755a29734bf6e35bd946abdb",
+    "same_as": {
+      "path": "dist/platonic-solids-viewer.html",
+      "bytes": 104007,
+      "sha256": "56fab236313e68ec8dc3c05d9913da9fd07664c3755a29734bf6e35bd946abdb"
+    }
+  },
+  "termination": null,
+  "started": "2026-12-12T20:41:39.529Z",
+  "finished": "2026-12-12T20:41:39.531Z",
+  "duration_ms": 2,
+  "subject": "artifact",
+  "artifact": {
+    "path": "docs/release/platonic-solids-viewer.html",
+    "before": {
+      "sha256": "56fab236313e68ec8dc3c05d9913da9fd07664c3755a29734bf6e35bd946abdb",
+      "bytes": 104007
+    },
+    "after": {
+      "sha256": "56fab236313e68ec8dc3c05d9913da9fd07664c3755a29734bf6e35bd946abdb",
+      "bytes": 104007
+    }
+  },
+  "inputs": {},
+  "inputs_stable": true,
+  "environment": {
+    "requested": {},
+    "observed": {},
+    "runner": {
+      "platform": "win32",
+      "arch": "x64",
+      "node": "v24.14.1"
+    }
+  },
+  "git": {
+    "commit": "779ec3a143c285e56cd759ba06db215f1fbe1cff",
+    "dirty": false
+  },
+  "outcome": "pass",
+  "reasons": [
+    "104007 bytes, measured"
+  ],
+  "qualifications": [],
+  "output": {
+    "inputs.json": {
+      "sha256": "3ac2c83112de68c2f31410df7190ee42e12e484e83d0f9cc844feda85f42c93c",
+      "bytes": 34
+    }
+  },
+  "scrubbed": 0
+}

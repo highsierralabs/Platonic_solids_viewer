@@ -1,0 +1,343 @@
+{
+  "schema": "gcg-receipt/1",
+  "runner": "gcg-evidence 0.4.0",
+  "id": "20261212T203929877Z-gate-25d0d0",
+  "kind": "check",
+  "check": "gate",
+  "adapter": "result",
+  "definition_digest": "fc2d8b0d0df87b5cbe65fb0a1c0c64fd3edc833e764a578bac75a9a6e8b226ad",
+  "policy_digest": "79eaa5783e38c68cca85706cab32eca713316ad42bed8c5c590ecf6d62e53048",
+  "contract_digest": "300e20594fcccda28281a71e1a361346fbffea0d0c64f0495567ea170be48497",
+  "command": [
+    "node",
+    "scripts/gate.mjs"
+  ],
+  "cwd": ".",
+  "termination": {
+    "exit": 0,
+    "signal": null,
+    "timed_out": false,
+    "spawn_error": null
+  },
+  "cases": [
+    {
+      "id": "gate.plans",
+      "outcome": "pass",
+      "subject": "source",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "gate.imports",
+      "outcome": "pass",
+      "subject": "source",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "gate.tests",
+      "outcome": "pass",
+      "subject": "source",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "gate.build",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "gate.verify",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.auto-show",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.drag-turns",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.fullscreen",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.gesture-hygiene",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.hide-controls",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.led-controls",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.led-style",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.link-garbage",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.link-roundtrip",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.mirror-depth",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.no-webgl2",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.one-file",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.patterns-animate",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.save-still",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.scenes-differ",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.solids-draw",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.sound-follows",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.sound-unavailable",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "chromium.zoom-inside",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "firefox.link-garbage",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "firefox.no-webgl2",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "firefox.one-file",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "firefox.save-still",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "firefox.solids-draw",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "firefox.sound-follows",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "webkit.hide-controls",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "webkit.one-file",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "webkit.solids-draw",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "webkit.sound-unavailable",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    },
+    {
+      "id": "file.one-file",
+      "outcome": "pass",
+      "subject": "artifact",
+      "qualifications": [],
+      "attempts": []
+    }
+  ],
+  "started": "2026-12-12T20:39:29.877Z",
+  "finished": "2026-12-12T20:41:39.368Z",
+  "duration_ms": 129491,
+  "subject": "source",
+  "artifact": {
+    "path": "dist/platonic-solids-viewer.html",
+    "before": {
+      "sha256": "56fab236313e68ec8dc3c05d9913da9fd07664c3755a29734bf6e35bd946abdb",
+      "bytes": 104007
+    },
+    "after": {
+      "sha256": "56fab236313e68ec8dc3c05d9913da9fd07664c3755a29734bf6e35bd946abdb",
+      "bytes": 104007
+    }
+  },
+  "inputs": {
+    "code": {
+      "before": {
+        "digest": "58b6b00e81459ce3417a4809cd66280382548d9885a4d8ba88fa0d88c2809def",
+        "files": 92
+      },
+      "after": {
+        "digest": "58b6b00e81459ce3417a4809cd66280382548d9885a4d8ba88fa0d88c2809def",
+        "files": 92
+      }
+    }
+  },
+  "inputs_stable": true,
+  "environment": {
+    "requested": {},
+    "observed": {
+      "node": "v24.14.1",
+      "platform": "win32",
+      "gate_mode": "product",
+      "chromium_version": "156.0.8078.4",
+      "chromium_renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 SUPER (0x00002783) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer_class": "hardware",
+      "firefox_version": "157.0",
+      "webkit_version": "27.2"
+    },
+    "runner": {
+      "platform": "win32",
+      "arch": "x64",
+      "node": "v24.14.1"
+    }
+  },
+  "git": {
+    "commit": "779ec3a143c285e56cd759ba06db215f1fbe1cff",
+    "dirty": false
+  },
+  "outcome": "pass",
+  "reasons": [
+    "all 35 required cases passed"
+  ],
+  "qualifications": [],
+  "output": {
+    "stdout.log": {
+      "sha256": "2ee15a92b1b776ce458132443b85b712b310d7ac7c2d3b39f6639f02c506f5e5",
+      "bytes": 8662
+    },
+    "stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "result.json": {
+      "sha256": "7f0dc12d57a3847d7906a596a97e42965d227d7d02c8c1ee1e0145ed77bff006",
+      "bytes": 4896
+    },
+    "inputs.json": {
+      "sha256": "b73fdbe55358a9b32980992ceab3a99aff5751e3204d1e0beb3ddeba528997e6",
+      "bytes": 18790
+    }
+  },
+  "scrubbed": 0
+}
