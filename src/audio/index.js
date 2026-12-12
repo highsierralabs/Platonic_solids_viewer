@@ -18,12 +18,18 @@
 //                     'unavailable'  no navigator.mediaDevices, not a secure context, no
 //                                    AudioContext, or no microphone (NotFoundError,
 //                                    OverconstrainedError)
-//                     'error'        anything else (the device is busy, the context failed)
+//                     'error'        anything else (the device is busy, the context failed,
+//                                    or its resume() failed or left it not running)
+//                     'off'          this request was superseded (a stop(), then another
+//                                    start) before it settled: whatever it obtained is
+//                                    released, and its caller acts on nothing. Only a
+//                                    superseded request resolves 'off'.
 //                   Called while 'asking' it returns the same promise; while 'on', 'on'.
 //                   Call it from a user gesture: the browser may hold an AudioContext made
-//                   without one suspended (then the frames stay at rest).
+//                   without one suspended.
 //   audio.stop()    stops every track, closes the context, state 'off'. A start still
-//                   asking is abandoned: its stream is released as soon as it arrives.
+//                   asking is abandoned: a stream already obtained (the context resuming)
+//                   is released at once, one still to come as soon as it arrives.
 //   audio.frame(dt, sens) -> AudioFrame. Unless 'on', a copy of SILENCE. Otherwise:
 //     bands   16 bands, log-spaced from 40 Hz to 12 kHz, each the mean of the analyser's
 //             byte spectrum over its bins (0..1, already in decibels)
@@ -125,12 +131,23 @@ export function createAudio(options = {}) {
   let pending = null;
   let token = 0;
   let live = null; // { stream, ctx, source, analyser, buf, bins, analyse }
+  let opening = null; // the request being opened: { stream, ctx, cancel }, released by stop()
 
   function release(l) {
-    if (!l) return;
+    if (!l || l.released) return;
+    l.released = true;
     try { l.stream?.getTracks?.().forEach((t) => t.stop()); } catch { /* already stopped */ }
     try { l.source?.disconnect?.(); } catch { /* already disconnected */ }
     try { const p = l.ctx?.close?.(); if (p && p.catch) p.catch(() => {}); } catch { /* already closed */ }
+  }
+
+  /** Releases the request being opened, if any, and lets its wait on resume() end. */
+  function abandon() {
+    const l = opening;
+    opening = null;
+    if (!l) return;
+    release(l);
+    l.cancel();
   }
 
   function mediaGetter() {
@@ -154,11 +171,18 @@ export function createAudio(options = {}) {
       return DENIED.has(name) ? 'denied' : MISSING.has(name) ? 'unavailable' : 'error';
     }
     if (my !== token) { release({ stream }); return 'off'; }
-    const l = { stream };
+    let cancel;
+    const cancelled = new Promise((r) => { cancel = r; });
+    const l = { stream, cancel, my };
+    opening = l; // from here stop() can release it, even while the context is resuming
     try {
       l.ctx = new AC();
-      if (l.ctx.state === 'suspended' && l.ctx.resume) await l.ctx.resume().catch(() => {});
+      if (l.ctx.state === 'suspended' && l.ctx.resume) {
+        await Promise.race([Promise.resolve().then(() => l.ctx.resume()).catch(() => {}), cancelled]);
+      }
       if (my !== token) { release(l); return 'off'; }
+      // a resume that failed, or left the context not running, is no microphone: say so
+      if (l.ctx.state !== undefined && l.ctx.state !== 'running') { release(l); return 'error'; }
       l.source = l.ctx.createMediaStreamSource(stream);
       l.analyser = l.ctx.createAnalyser();
       l.analyser.fftSize = fftSize;
@@ -187,17 +211,22 @@ export function createAudio(options = {}) {
     start() {
       if (state === 'on') return Promise.resolve('on');
       if (state === 'asking' && pending) return pending;
+      abandon(); // a request still being opened is superseded: released now
       const my = ++token;
       state = 'asking';
       pending = open(my).then((s) => {
-        if (my === token) { state = s; pending = null; }
-        return my === token ? s : state;
+        if (opening && opening.my === my) opening = null;
+        if (my !== token) return 'off'; // superseded: its caller acts on nothing
+        state = s;
+        pending = null;
+        return s;
       });
       return pending;
     },
     stop() {
       token++;
       pending = null;
+      abandon();
       release(live);
       live = null;
       state = 'off';

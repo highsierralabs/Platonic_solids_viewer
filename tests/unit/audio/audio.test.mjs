@@ -133,6 +133,95 @@ test('a microphone that ends (unplugged) is released and reported as error', asy
   assert.equal(log.closed, 1);
 });
 
+// R1 (review findings 6 and 7): superseded requests, and a context that will not resume.
+
+/** getStream that hands out a new stream per request, each resolved when the test says. */
+function requests() {
+  const list = [];
+  const getStream = () => new Promise((resolve) => {
+    const r = { stopped: 0 };
+    r.stream = { getTracks: () => [{ stop: () => { r.stopped++; }, addEventListener() {} }] };
+    r.give = () => resolve(r.stream);
+    list.push(r);
+  });
+  return { list, getStream };
+}
+const flush = () => new Promise((r) => setTimeout(r, 0));
+
+for (const order of ['first request settles first', 'second request settles first']) {
+  test(`R1: sound on, off, on with the prompt pending (${order}): the superseded request resolves off and is released; the second is on`, async () => {
+    const { AC } = fakes();
+    const req = requests();
+    const a = createAudio({ getStream: req.getStream, AudioContext: AC });
+    const p1 = a.start();
+    a.stop();
+    const p2 = a.start();
+    assert.equal(a.state(), 'asking');
+    await flush();
+    assert.equal(req.list.length, 2, 'two requests made');
+    const [r1, r2] = req.list;
+    const got = {};
+    p1.then((s) => { got.p1 = s; });
+    p2.then((s) => { got.p2 = s; });
+    if (order === 'first request settles first') { r1.give(); await flush(); r2.give(); } else { r2.give(); await flush(); r1.give(); }
+    await flush();
+    assert.equal(got.p1, 'off', `the superseded start resolved ${got.p1}`);
+    assert.equal(got.p2, 'on');
+    assert.equal(r1.stopped, 1, 'the superseded stream has its tracks stopped');
+    assert.equal(r2.stopped, 0, 'the current stream is live');
+    assert.equal(a.state(), 'on', 'the switch reads on: the audio is on');
+    a.stop();
+    assert.equal(r2.stopped, 1);
+  });
+
+  test(`R1: sound on, off, on, off with the prompts pending (${order}): every stream is released and the state is off`, async () => {
+    const { AC } = fakes();
+    const req = requests();
+    const a = createAudio({ getStream: req.getStream, AudioContext: AC });
+    const p1 = a.start();
+    a.stop();
+    const p2 = a.start();
+    a.stop();
+    await flush();
+    const [r1, r2] = req.list;
+    if (order === 'first request settles first') { r1.give(); await flush(); r2.give(); } else { r2.give(); await flush(); r1.give(); }
+    assert.deepEqual([await p1, await p2], ['off', 'off']);
+    assert.equal(r1.stopped + r2.stopped, 2);
+    assert.equal(a.state(), 'off');
+  });
+}
+
+test('R1: stop while the context is resuming (a resume that never settles) releases the stream and the context at once', async () => {
+  const { log, stream, AC } = fakes();
+  class Stuck extends AC { resume() { log.resumed++; return new Promise(() => {}); } }
+  const a = createAudio({ getStream: () => Promise.resolve(stream), AudioContext: Stuck });
+  const p = a.start();
+  await flush();
+  assert.equal(log.resumed, 1, 'the context is waiting on resume()');
+  assert.equal(a.state(), 'asking');
+  a.stop();
+  assert.equal(log.stopped, 1, 'the microphone track is stopped');
+  assert.equal(log.closed, 1, 'the context is closed');
+  assert.equal(await p, 'off');
+  assert.equal(a.state(), 'off');
+  assert.equal(log.stopped, 1, 'released once');
+});
+
+test('R1: a resume that rejects, or leaves the context suspended, is error, released, never on', async () => {
+  for (const kind of ['rejects', 'stays suspended']) {
+    const { log, stream, AC } = fakes();
+    class Bad extends AC {
+      resume() { log.resumed++; return kind === 'rejects' ? Promise.reject(new Error('no')) : Promise.resolve(); }
+    }
+    const a = createAudio({ getStream: () => Promise.resolve(stream), AudioContext: Bad });
+    assert.equal(await a.start(), 'error', kind);
+    assert.equal(a.state(), 'error', kind);
+    assert.equal(log.stopped, 1, `${kind}: the track is stopped`);
+    assert.equal(log.closed, 1, `${kind}: the context is closed`);
+    assert.equal(a.frame(1 / 60, 0.5).on, false);
+  }
+});
+
 // The envelopes, driven at 60 frames a second.
 const run = (env, seconds, raw, sens = 0.5, dt = 1 / 60) => {
   const out = [];

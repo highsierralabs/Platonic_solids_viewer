@@ -1,7 +1,7 @@
 ---
 id: T03-leds-sound
 title: The LED show - presets, palettes and the microphone
-status: in-progress
+status: done
 depends_on: [T00]
 owns: [src/leds/**, src/audio/**, dev/leds/**, tests/unit/leds/**, tests/unit/audio/**,
        plans/T03-leds-sound.md]
@@ -243,6 +243,47 @@ sound off, then sound on as the button would, 40 readings 0.1 s apart):
 with the WAV (4 samples of 40) and the built-in device (9). The largest band reached 0.99 to
 1.00 with the WAV, 0.94 with the built-in device, 0.68 in Firefox.
 
+### Review round 1 repairs (2026-12-12, 11:46 to 12:07 by the clock)
+
+Findings 6 (audio side) and 7 of the outside review, in `src/audio/index.js`. First
+repairs; none failed. Failed repairs, by behaviour: none.
+
+- **Finding 6, a superseded request.** `start()` used to resolve a superseded request
+  with the current state (`asking` while a later request was pending, `on` once it had
+  succeeded), which the entry point read as an answer. Now a request superseded before it
+  settles (a `stop()`, then another `start()`) resolves `'off'` (a value a start never
+  gives otherwise), having released whatever it obtained; its caller acts on nothing.
+  Tests (injected `getStream` with one stream per request, each resolved when the test
+  says, and the fake `AudioContext`): `R1: sound on, off, on with the prompt pending`
+  and `R1: sound on, off, on, off ...`, each in both orders of resolution; they assert
+  the superseded start resolves `off`, every superseded stream has its track stopped,
+  and the final state matches the switch. On the old code: `the superseded start
+  resolved asking` (first settles first) and `the superseded start resolved on` (second
+  settles first).
+- **Finding 7, a microphone waiting on `resume()`.** The request being opened is kept in
+  `opening` from the moment its stream arrives; `stop()`, and a start that supersedes it,
+  release it at once (tracks stopped, context closed; `release` is idempotent) and end
+  its wait on `resume()` (a race with a cancel promise). After the resume attempt, a
+  context that is not `running` (the resume rejected, or resolved and left it suspended)
+  is released and reported `'error'`. Tests: `R1: stop while the context is resuming (a
+  resume that never settles) releases the stream and the context at once` (old code:
+  `the microphone track is stopped` failed, 0 stops) and `R1: a resume that rejects, or
+  leaves the context suspended, is error, released, never on` (old code: resolved `on`).
+- On the built product (Chromium, fake devices, `getUserMedia` wrapped to hold the first
+  of two requests 1.5 s and the second 0.2 s, and the other way; `.tmp/R1/keys-mic.mjs`;
+  the M key pressed on, off, on): before the repair, with the second request slower, the
+  switch read off, the audio state `on` and a track `live` (the blocker); after it, both
+  orders end with the switch on, the state `on`, one live stream and the superseded
+  stream's track `ended`. The entry point's half of the repair is T06's.
+- Not shown: a never-settling `resume()` with no stop leaves the request `asking` until
+  the user switches sound off (no timeout added: none was asked for, and it would be a
+  new behaviour). WebKit has no microphone here; Firefox's resume path was exercised only
+  by the gate's `firefox.sound-follows` (PASS).
+
+`npm test`: 207 of 207 (audio 18). Gate: PASSED, 30 of 30 cases (12:03), including
+`chromium.sound-follows`, `firefox.sound-follows`, `chromium.sound-unavailable` and
+`webkit.sound-unavailable`.
+
 ## 9. Surprises and discoveries
 
 - **Compile time grows with the chunk's size times the host's call sites.** The first
@@ -324,6 +365,14 @@ with the WAV (4 samples of 40) and the built-in device (9). The largest band rea
 - **D9. The dev page's `?mic=real` and `?snd=1`** choose the real microphone and switch
   sound on at load; T00's fixture audio stays the default so the page never asks for a
   device unless told to.
+- **D10. A superseded start resolves `'off'`** (review round 1, finding 6). Alternatives:
+  a rejection (the entry point's failure branch would then need to tell a stale request
+  from a real failure), or a new member (a request id; a contract change). `'off'` is an
+  existing `AudioState`, never otherwise the answer of a start, and reads as "this
+  request turned nothing on". The contract's Audio typedef is unchanged in shape; the
+  meaning is in the module's header.
+- **D11. A context left not running after the resume attempt is `'error'`** (finding 7),
+  and the attempt is not timed out: a resume that never settles waits until a stop.
 
 ## 11. Contract change requests
 
