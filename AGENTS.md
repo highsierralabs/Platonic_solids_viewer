@@ -220,6 +220,74 @@ Learned in T00 `[O: T00]`:
 - **The fixture host's depth mapping** (reflectance 0.55 + 0.4 d, bounces
   round(2 + 46 d squared)) is a stand-in; the renderer decides the real one.
 
+Learned in the wave, T01 to T05 `[O]` (each plan's Outcomes has the detail):
+
+- **Where the modules are.** `createRenderer(canvas, { scenes, leds })` from
+  `src/render/index.js`; `scenes` from `src/scenes/index.js`; `leds` from
+  `src/leds/index.js`; `createAudio()` from `src/audio/index.js`; `createCamera()` from
+  `src/camera/index.js`; `attachInput(canvas, store, { onDouble, onActivity })` from
+  `src/input/index.js`; `createUI(root, store, actions)` from `src/ui/index.js`;
+  `createShow(store)` from `src/show/index.js`.
+- **The renderer.** LEDs are lights inside the room (a strip is a glowing capsule, a dot
+  a glowing ball on the edge), found by the ray's closest approach. The canvas stays at
+  device pixels (a ratio of 2 at most); only the trace is scaled, and `info().width`
+  and `height` are the trace's, `canvasWidth` and `canvasHeight` the canvas's. Every
+  frame ends with a one-pixel `readPixels`, so `info().ms` is the real frame time.
+  Options beyond the contract: `floatTargets: false` (the 8-bit path), `scale` (fixes
+  the resolution and stops the stepper). `uFade` is applied in the composite. A scene
+  that does not compile logs one console error and is drawn black. A power-law gamma,
+  not the bloom, was what made the prototype's void grey: the tone curve is sRGB with a
+  soft toe.
+- **The scenes.** The studio's table is at y = -1.25 (tetrahedron, cube, dodecahedron)
+  or -1.35 (octahedron, icosahedron); its gloss is 0.38; from below it is clear glass,
+  and `scn_background` there depends on `ro`. `scn_hit` never reports a point above
+  `uBottom`. The stars' width uses `uPixel`, which must be the pixel angle of the target
+  actually drawn. A light faded to 12% at the horizon still shows as a hard line after
+  the tone curve: fade to exactly 0.
+- **The LEDs.** The chunk keeps its own clock: it steps once for each distinct
+  `frame.time`, so `frame.time` must change every frame and `frame.dt` be that frame's
+  seconds; `uniforms()` and `lamp()` may be called in either order and repeated. In
+  sound mode loud sound also runs the patterns faster; speed 0 still holds them. The
+  chunk slows the shader compile (1.5 to 1.8 s to the first frames in the fixture host,
+  which calls `led_color` at six sites, against 0.9 s): compile time grows with the
+  chunk's size times the number of call sites.
+- **The microphone.** `audio.start()` is called from a button's own handler. In a
+  headless Chromium a WAV works as the microphone:
+  `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream
+  --use-file-for-fake-audio-capture=<absolute path> --autoplay-policy=no-user-gesture-required`;
+  the picture's brightness then follows the WAV (correlation 0.97 and up).
+  Firefox's fake stream is a steady tone that the adaptive gain treats as background:
+  it shows the microphone on and a picture that differs from sound off, not one that
+  varies. `.tmp/T03/wav.mjs` writes such a WAV (scratch; it may be gone).
+- **The camera.** `snap(settings)` on the first frame and after an address is opened;
+  `step(dt, settings, { width, height })` every frame. `View.inside` comes from the
+  geometry: it turns true when the eye crosses the glass, about half a second after the
+  setting changes. Outside, a drag grabs the lamp; inside, it grabs the room (a drag
+  right turns the gaze left). One wheel notch past the nearest distance goes inside; one
+  notch out comes out. The input module listens on the canvas and, for keys and blur,
+  on the window; it handles only the arrows and plus and minus, and skips keys typed
+  into a field or a slider. A double tap is found from pointer events, not `dblclick`.
+- **The controls.** Ids: `#psv-bar`, `#psv-b-panel`, `#psv-b-full`, `#psv-b-hide`,
+  `#psv-b-help`, `#psv-panel`, `#psv-c-<key>` (a chip is `#psv-c-<key>-<id>`),
+  `#psv-a-still`, `#psv-a-link`, `#psv-mic-status` (`data-state`), `#psv-help`,
+  `#psv-help-close`, `#psv-notice`. Hidden controls: the `hidden` attribute on the bar,
+  the panel and the help card, `data-psv-ui="hidden"` on `#psv-ui`, and the class
+  `psv-nocursor` on the root element. The panel starts open at 700 px of width or
+  more, folded below. Keys: 1 to 5, P, L, B, I, A, H, M, F, S, C, the question mark,
+  Escape. The notice takes about 6.5 s to fade.
+- **The show** writes once a period with source `'show'`, at the darkest point of a
+  0.8 s dip. Call `show.poke()` from the input's `onActivity` and on a press inside
+  `#psv-ui`, never on every key: a poke after the A key would pause the show it just
+  switched on. Use resumes it after 10 s idle.
+- **Chromium aligns synthetic touch moves to animation frames**: wait about a frame
+  (60 ms) before reading the hook. Playwright's Firefox delivers no mouse move outside
+  the viewport during a drag. In `tests/browser/lib/input.mjs` a CDP `touchEnd` lifts
+  the fingers it lists, whatever the comment there says.
+- **A still taken right after a click catches a CSS transition midway**: wait.
+- **Two pages open in one browser inflate each other's frame times.** Time one page at
+  a time.
+- **A time an executor gives for its own work is read from the clock**, not felt.
+
 In a fragment shader `[N]`: clamp before `pow`, `sqrt`, `log`, `acos` and division; take
 derivatives (`fwidth`) before any branch that depends on per-pixel data.
 
