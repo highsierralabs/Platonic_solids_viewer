@@ -1,0 +1,91 @@
+---
+id: T07-polish
+title: Polish - the product as a person meets it
+status: draft
+depends_on: [T06]
+owns: [plans/T07-polish.md]
+reads: [architecture.md, AGENTS.md, plans/README.md, src/**, tests/**, scripts/**]
+updated: 2026-12-12
+---
+
+# T07: polish
+
+## 1. Purpose
+
+The difference between a build that passes and one that looks finished. One pass, alone,
+over every main state of the built viewer at a desktop size and at a phone size, fixing
+what looks or feels unfinished, from a list kept since the first picture.
+
+## 2. Context and orientation
+
+- This task runs after integration and the stranger's pass and before the review round,
+  with nothing else running. The round then reads the product as it will ship.
+- It owns no path but this plan. In any module it may change numbers, colours,
+  lighting, layout, styles, motion, defaults and wording, and how a thing is drawn or
+  laid out where an item needs that. It changes no commitment (`architecture.md` §1), no
+  contract, no formula's meaning and no check's threshold. An item that needs one of
+  those is reported to the orchestrator and written down as left, with the reason.
+- The reference photographs in `.tmp/ref/` are the look the lamp is measured against.
+- Work from the production build (`npm run build`, then `scripts/shot.mjs` on `dist/`),
+  never from a dev page.
+
+## 3. Scope
+
+Every main state at its first view and deep in use, at 1280x720 and 412x915: each solid
+outside and inside, both LED styles, the nine presets, the three settings, the panel
+open, folded and hidden, the notices, the help card, the auto show's cut, sound mode's
+states, the no-WebGL2 message. Non-goal: anything the design left out.
+
+## 4. Interfaces
+
+None of its own.
+
+## 5. Plan of work
+
+Read the clock when you start and before you report. The floor is 45 minutes of work and
+the deadline 90: do not report before the floor while an item that is yours to do is
+undone.
+
+1. Build, and take the "before" stills of every state at both sizes into `.tmp/T07/before/`.
+2. The weakest state first. Then what a person meets in the first minute: the first
+   view, the controls, the first thing they do. Then the rest in the order a person
+   would notice.
+3. Each change is a line in §8: what, where and why. After each group of changes,
+   rebuild and look again.
+4. Take the "after" stills into `.tmp/T07/after/`. Run `npm run gate`. A case that fails
+   because the look was changed on purpose is reported to the orchestrator with the
+   case's id; do not edit a case.
+
+An item stays left for one of three reasons, written beside it: it would change a
+commitment, a contract, a formula's meaning or a check's threshold; two tries at it
+failed; or it is a matter of taste for the operator.
+
+## The list
+
+Kept by the orchestrator from the first picture; the stranger's pass adds to it. Each
+item has the still or the steps that show it.
+
+- (from the prototype) The void must be black beside the lamp, not grey.
+- (from the prototype) Dots must read as round LEDs from any side, not crescents.
+- (from the prototype) The tetrahedron's lattice reads as tangled: see whether a lower
+  default depth or a different default view serves it better.
+
+## 6. Validation and acceptance
+
+- `npm run gate` passes after the changes.
+- Before and after stills exist for every state at both sizes.
+- §8 lists every change; every item of the list is done or left with one of the three
+  reasons.
+
+## 7. Idempotence and recovery
+
+Stills are scratch. A change that made something worse is undone by editing it back, not
+with git.
+
+## 8. Progress
+
+## 9. Surprises and discoveries
+
+## 10. Decision log
+
+## 12. Outcomes and retrospective

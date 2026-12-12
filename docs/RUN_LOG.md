@@ -107,6 +107,11 @@ limit.
 
 - 07:07, started; local notes, skill files and neighbours read; reviewer probe ok
 - 07:11, opening questions answered; repository created and the baseline adopted
+- 07:18, stack pinned (esbuild 0.28.2, Playwright 1.64.1); the prototype of the traced
+  mirror room and the fake-microphone probe run and looked at (`architecture.md` §2)
+- 07:28, design 1 on disk: `architecture.md`, `AGENTS.md`, nine plans; `plans-check
+  --unowned` passes; put to the operator. About 19 active minutes. Weekly meter not
+  re-read
 
 **Waits on the operator.** One line each: asked at, answered at, what was asked, and
 from when to when nothing of the run was working. Only that idle part comes out.
