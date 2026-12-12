@@ -1,7 +1,7 @@
 ---
 id: T01-renderer
 title: The renderer - traced mirror room, LED shapes, bloom, the still
-status: in-progress
+status: done
 depends_on: [T00]
 owns: [src/render/**, dev/render/**, tests/unit/render/**, plans/T01-renderer.md]
 reads: [architecture.md, AGENTS.md, plans/README.md, src/contracts.js, src/core/**, dev/fixtures/**]
@@ -252,6 +252,52 @@ Before: 18 inlined `led_color` sites in the studio and space, 9 in the void.
   runs before the repair: 309.7 s and 310.2 s total, verify 307.9 s and 308.4 s, with 4
   and 1 failures).
 
+### Review round 1 repairs (2026-12-12, 11:46 to 12:07 by the clock)
+
+Findings 11 (renderer side) and 12 of the outside review, in `src/render/index.js`. First
+repairs; none failed. Failed repairs, by behaviour: none.
+
+- **Finding 11, a failed setup.** `setup()` is all or nothing: the three post programs
+  are compiled into a list first; if one fails (a context lost during the compile, say)
+  the ones made are deleted (unless the context is lost), nothing else is touched,
+  `fresh` stays true, `draw` returns without drawing, and the next draw tries again; one
+  console error for a run of failures. (Before, a throw from `setup` came out of `draw`
+  and, with the entry point's loop as it was, ended the frame loop.)
+- **Finding 12, render targets.** The device's `MAX_TEXTURE_SIZE` and
+  `MAX_RENDERBUFFER_SIZE` are read at setup and every target is clamped to them;
+  `tryTargets` builds the scene target and the bloom chain and keeps them only if every
+  one is complete, on both paths. `buildTargets`: half float with bloom; else 8-bit with
+  bloom at the size asked, a half, a quarter, an eighth; else 8-bit with no bloom at
+  those sizes; else nothing is drawn (one console error). A fallback logs one console
+  warning. Targets remember the size asked (`reqW`, `reqH`), so a smaller fallback is not
+  rebuilt every frame. With no bloom the composite weighs the glow 0. Where everything is
+  complete the result is the size asked, half float, full bloom, as before.
+- Tests: new file `tests/unit/render/renderer.test.mjs` on a stand-in WebGL2 context (a
+  Proxy that records every draw and the completeness of the target it went into):
+  `R1: where every target is complete, ...` (unchanged path), `R1: an incomplete 8-bit
+  set is not drawn into: a smaller size, then no bloom`, `R1: an incomplete half-float
+  bloom target sends the whole set to the 8-bit path`, `R1: every target is clamped to
+  the device limits`, `R1 (finding 11): a setup whose compile fails is tried again on a
+  later frame, with one error`. On the old code four fail: `draws into an incomplete
+  target: 3`, `sizes [[1280,720],[640,360],[320,180]]` (limit 512), the float case
+  (`Expected values to be strictly equal`), and `Error: vertex shader did not compile`
+  thrown out of `draw`.
+- Picture unchanged where everything is complete: stills of the built product (Chromium
+  on the GPU, 1280x720, all five solids outside and inside, studio and void, `r=0&v=0`,
+  full-resolution `readPixels`, `.tmp/R1/stills.mjs` and `compare.mjs`) before and after
+  the round: largest difference 1 of 255 (two runs of the before build differ by the same
+  1). A first after run showed 5 at one place of the studio tetrahedron outside (and 2 on
+  the cube), which a second after run did not repeat (after2 against before: 1 at most;
+  the two after runs differ there by 5): run-to-run variation of that view, not the
+  change. Cold time to the first picture (`.tmp/T06/first.mjs`): studio 1.40 s, space
+  1.63 s then 1.49 s, void 0.87 s (the before build in the same session: 1.40, 1.49,
+  0.88).
+- Not shown: a real device with an incomplete target or a context lost during a compile
+  (only the stand-in context); the WebKit and Firefox pictures after the change beyond the
+  gate's cases.
+
+`npm test`: 207 of 207. Gate: PASSED, 30 of 30 cases (12:03).
+
 ## 9. Surprises and discoveries
 
 - LEDs as lights in the room, not paint on the wall: the closest approach of the ray's
@@ -342,6 +388,14 @@ Before: 18 inlined `led_color` sites in the studio and space, 9 in the void.
   faster than the flat one (dots equal, strips 0.3 ms slower) and was dropped. The
   anti-shimmer measures (D2, the widths, the dot-to-line merge) are the same arithmetic,
   moved, not changed.
+- **D10 Incomplete targets fall back by size first, then lose the bloom** (review round
+  1, finding 12), down to an eighth of the size asked, and a half-float set with any
+  incomplete member goes to the 8-bit path whole. Alternative: drop the bloom first
+  (keeps the sharpness, loses the glow that makes the lamp read as lit). The order is the
+  review's; the floor of an eighth keeps the picture recognisable.
+- **D11 A failed setup returns from `draw` instead of throwing** (finding 11): the
+  renderer retries on its own; the entry point's loop also survives a throw (T06), so
+  either repair alone keeps the page alive.
 
 ## 11. Contract change requests
 

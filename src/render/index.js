@@ -16,7 +16,9 @@
 // target of its own, every texture unit rebound before each draw so no target is ever
 // left bound to a sampler while it is drawn into); the composite to the canvas (tone map,
 // fade, sRGB). Without EXT_color_buffer_float (or when an RGBA16F target is incomplete)
-// every target is 8-bit and holds c / (1 + c).
+// every target is 8-bit and holds c / (1 + c). Every target is clamped to the device's
+// limits and checked complete; an incomplete set falls back to a smaller size, then to no
+// bloom (buildTargets).
 // Every active uniform of the main program is set through setUniforms from the standard
 // uniforms, the scene's uniforms(), the LED chunk's uniforms() and the renderer's own; an
 // active uniform with no value is named once per scene in a console warning.
@@ -96,6 +98,9 @@ export function createRenderer(canvas, { scenes, leds, floatTargets: allowFloat 
   let targets = null; // { w, h, scene, levels: [{ down, up }] }
   let lost = false;
   let fresh = true; // (re)make programs and targets at the next draw
+  let setupFailed = false; // the last setup failed (logged once until one succeeds)
+  let maxTexture = 4096; // the device's limits, read at setup
+  let maxRenderbuffer = 4096;
   let canvasW = 0;
   let canvasH = 0;
   let ms = 0;
@@ -109,13 +114,15 @@ export function createRenderer(canvas, { scenes, leds, floatTargets: allowFloat 
   canvas.addEventListener('webglcontextlost', onLost);
   canvas.addEventListener('webglcontextrestored', onRestored);
 
+  function deleteTarget(t) {
+    gl.deleteFramebuffer(t.fb);
+    gl.deleteTexture(t.tex);
+  }
+
   function freeTargets() {
     if (!targets) return;
-    const all = [targets.scene, ...targets.levels.flatMap((l) => [l.down, l.up])];
-    for (const t of all) {
-      gl.deleteFramebuffer(t.fb);
-      gl.deleteTexture(t.tex);
-    }
+    const all = targets.scene ? [targets.scene, ...targets.levels.flatMap((l) => [l.down, l.up])] : [];
+    for (const t of all) deleteTarget(t);
     targets = null;
   }
 
@@ -137,43 +144,81 @@ export function createRenderer(canvas, { scenes, leds, floatTargets: allowFloat 
     return { tex, fb, w, h, complete };
   }
 
-  function buildTargets(w, h) {
-    freeTargets();
+  // The scene target and (with bloom) the bloom chain at w x h, every one of them complete,
+  // or null (and nothing kept).
+  function tryTargets(w, h, bloom) {
     const scene = makeTarget(w, h);
-    if (useFloat && !scene.complete) {
-      // an RGBA16F target this device will not draw into: the 8-bit path
-      gl.deleteFramebuffer(scene.fb);
-      gl.deleteTexture(scene.tex);
-      useFloat = false;
-      return buildTargets(w, h);
-    }
     const levels = [];
     let lw = w;
     let lh = h;
-    for (let i = 0; i < BLOOM.maxLevels; i++) {
+    for (let i = 0; bloom && i < BLOOM.maxLevels; i++) {
       lw = Math.max(1, lw >> 1);
       lh = Math.max(1, lh >> 1);
       if (Math.min(lw, lh) < 4 && levels.length >= 2) break;
       levels.push({ down: makeTarget(lw, lh), up: makeTarget(lw, lh) });
     }
-    targets = { w, h, scene, levels };
+    const all = [scene, ...levels.flatMap((l) => [l.down, l.up])];
+    if (all.every((t) => t.complete)) return { w, h, scene, levels };
+    for (const t of all) deleteTarget(t);
+    return null;
+  }
+
+  // Every target is clamped to the device's limits and checked complete, on both paths. An
+  // incomplete one is never drawn into: an RGBA16F set this device will not complete falls
+  // back to the 8-bit path; an incomplete 8-bit set to a smaller size (down to an eighth),
+  // then to no bloom; with nothing complete, nothing is drawn (`scene` null). Where every
+  // target is complete this is the size asked for with the full bloom, as before.
+  function buildTargets(w, h) {
+    freeTargets();
+    const lim = Math.max(1, Math.min(maxTexture, maxRenderbuffer));
+    const cw = Math.min(w, lim);
+    const ch = Math.min(h, lim);
+    let made = null;
+    if (useFloat) {
+      made = tryTargets(cw, ch, true);
+      if (!made) useFloat = false;
+    }
+    for (let s = 1; !made && s >= 1 / 8; s /= 2) made = tryTargets(Math.max(1, Math.round(cw * s)), Math.max(1, Math.round(ch * s)), true);
+    if (!made) made = tryTargets(cw, ch, false);
+    for (let s = 1 / 2; !made && s >= 1 / 8; s /= 2) made = tryTargets(Math.max(1, Math.round(cw * s)), Math.max(1, Math.round(ch * s)), false);
+    if (made && (made.w !== w || made.h !== h || !made.levels.length) && !warned.has('targets')) {
+      warned.add('targets');
+      console.warn(`renderer: targets of ${w}x${h} with bloom are not complete here; drawing at ${made.w}x${made.h}${made.levels.length ? '' : ' with no bloom'}`);
+    }
+    if (!made && !warned.has('targets-none')) {
+      warned.add('targets-none');
+      console.error('renderer: no render target is complete here; nothing is drawn');
+    }
+    targets = { reqW: w, reqH: h, ...(made ?? { w: 0, h: 0, scene: null, levels: [] }) };
   }
 
   // First use, and after a restore: the objects of a lost context are gone with it (and
   // deleting them would only log an error), so they are forgotten, not deleted.
+  // All or nothing: when a compile fails (a context lost during it, say) nothing is kept,
+  // `fresh` stays true and the next draw tries again; one console error for a run of
+  // failures. Returns whether the renderer is ready to draw.
   function setup() {
+    const made = [];
+    try {
+      for (const source of [DOWN_SOURCE, UP_SOURCE, COMPOSITE_SOURCE]) made.push(compile(gl, VERTEX_SOURCE, source));
+    } catch (e) {
+      if (!gl.isContextLost()) for (const p of made) gl.deleteProgram(p);
+      if (!setupFailed) console.error(`renderer: setup failed; it is tried again on a later frame: ${e.message}`);
+      setupFailed = true;
+      return false;
+    }
+    setupFailed = false;
     programs.clear();
     targets = null;
-    post = {
-      down: compile(gl, VERTEX_SOURCE, DOWN_SOURCE),
-      up: compile(gl, VERTEX_SOURCE, UP_SOURCE),
-      comp: compile(gl, VERTEX_SOURCE, COMPOSITE_SOURCE),
-    };
+    post = { down: made[0], up: made[1], comp: made[2] };
     useFloat = Boolean(allowFloat && gl.getExtension('EXT_color_buffer_float'));
+    maxTexture = Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 4096;
+    maxRenderbuffer = Number(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)) || 4096;
     rendererName = readName();
     canvasW = 0;
     canvasH = 0;
     fresh = false;
+    return true;
   }
 
   function sceneFor(id) {
@@ -211,7 +256,7 @@ export function createRenderer(canvas, { scenes, leds, floatTargets: allowFloat 
 
   function draw(settings, view, frame) {
     if (lost || gl.isContextLost()) return;
-    if (fresh) setup();
+    if (fresh && !setup()) return;
     const t0 = performance.now();
     const scale = currentScale();
     const size = targetSize(frame && frame.width > 0 ? frame.width : canvas.clientWidth, frame && frame.height > 0 ? frame.height : canvas.clientHeight, frame && frame.dpr > 0 ? frame.dpr : (typeof window !== 'undefined' ? window.devicePixelRatio : 1), scale);
@@ -222,10 +267,11 @@ export function createRenderer(canvas, { scenes, leds, floatTargets: allowFloat 
       if (canvas.height !== canvasH) canvas.height = canvasH;
     }
     let rebuilt = false;
-    if (!targets || targets.w !== size.traceW || targets.h !== size.traceH) {
+    if (!targets || targets.reqW !== size.traceW || targets.reqH !== size.traceH) {
       buildTargets(size.traceW, size.traceH);
       rebuilt = true;
     }
+    if (!targets.scene) return; // no complete target: never draw into an invalid one
 
     const scene = sceneFor(settings.scene);
     const { program, compiled } = programFor(scene);
@@ -276,10 +322,11 @@ export function createRenderer(canvas, { scenes, leds, floatTargets: allowFloat 
       setUniforms(gl, post.up, { uRndSrc: 0, uRndBase: 1, uRndOut: [L[i].up.w, L[i].up.h], uRndEnc: enc, uRndSpread: BLOOM.spread });
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    const glow = L.length > 1 ? L[0].up : L[0].down;
+    // with no bloom (a device whose bloom targets are not complete) the glow is weighed 0
+    const glow = L.length > 1 ? L[0].up : L.length ? L[0].down : targets.scene;
     into(null, [targets.scene, glow]);
     const fade = frame && typeof frame.fade === 'number' ? Math.min(1, Math.max(0, frame.fade)) : 1;
-    setUniforms(gl, post.comp, { uRndScene: 0, uRndGlow: 1, uRndOut: [canvasW, canvasH], uRndEnc: enc, uRndBloom: BLOOM.strength / L.length, uRndFadeV: fade, uRndExposure: BLOOM.exposure });
+    setUniforms(gl, post.comp, { uRndScene: 0, uRndGlow: 1, uRndOut: [canvasW, canvasH], uRndEnc: enc, uRndBloom: L.length ? BLOOM.strength / L.length : 0, uRndFadeV: fade, uRndExposure: BLOOM.exposure });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     into(null, []);
     // ends the frame on the GPU, so ms is the draw's real time
