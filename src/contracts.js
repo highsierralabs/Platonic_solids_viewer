@@ -111,7 +111,8 @@ export const SCHEMA = {
   pitch: { kind: 'number', default: 0.25, min: -1.4, max: 1.4, link: 'x', name: 'Pitch' },
   dist: { kind: 'number', default: 3.4, min: 1.6, max: 8, link: 'z', name: 'Distance' },
   inside: { kind: 'switch', default: 0, link: 'i', name: 'Inside' },
-  spin: { kind: 'number', default: 0.25, min: -1, max: 1, link: 'r', name: 'Auto-rotate' },
+  turn: { kind: 'switch', default: 0, link: 'o', name: 'Auto-rotate' },
+  spin: { kind: 'number', default: 0.25, min: -1, max: 1, link: 'r', name: 'Rotation speed' },
   show: { kind: 'switch', default: 0, link: 'a', name: 'Auto show' },
   period: { kind: 'number', default: 20, min: 5, max: 120, link: 't', name: 'Show period (s)' },
   ui: { kind: 'switch', default: 1, link: 'u', name: 'Controls shown' },
@@ -238,7 +239,7 @@ psv_. No chunk declares an output, #version, precision or a standard uniform.
 /**
  * @typedef {{ solid: string, style: string, pattern: string, palette: string, hue: number,
  *   speed: number, bright: number, depth: number, leds: number, scene: string, yaw: number,
- *   pitch: number, dist: number, inside: 0|1, spin: number, show: 0|1, period: number,
+ *   pitch: number, dist: number, inside: 0|1, turn: 0|1, spin: number, show: 0|1, period: number,
  *   ui: 0|1, sound: 0|1, sens: number }} Settings
  *   The keys of SCHEMA. Held by the store (src/core/store.js), changed only by store.set.
  */

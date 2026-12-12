@@ -19,7 +19,7 @@ test('the lists hold the ids of the plan, each with a name', () => {
 });
 
 test('the schema: keys, kinds, defaults, links', () => {
-  assert.deepEqual(Object.keys(SCHEMA), ['solid', 'style', 'pattern', 'palette', 'hue', 'speed', 'bright', 'depth', 'leds', 'scene', 'yaw', 'pitch', 'dist', 'inside', 'spin', 'show', 'period', 'ui', 'sound', 'sens']);
+  assert.deepEqual(Object.keys(SCHEMA), ['solid', 'style', 'pattern', 'palette', 'hue', 'speed', 'bright', 'depth', 'leds', 'scene', 'yaw', 'pitch', 'dist', 'inside', 'turn', 'spin', 'show', 'period', 'ui', 'sound', 'sens']);
   const letters = Object.values(SCHEMA).map((s) => s.link).filter(Boolean);
   assert.equal(new Set(letters).size, letters.length, 'link letters are distinct');
   for (const l of letters) assert.match(l, /^[a-z]$/);

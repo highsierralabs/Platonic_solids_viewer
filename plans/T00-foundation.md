@@ -316,6 +316,8 @@ repairs; none failed. Failed repairs, by behaviour: none.
 
 `npm test`: 207 of 207 (core tests unchanged). Gate: PASSED, 30 of 30 cases (12:03).
 
+- 2026-12-12, after the public release, at the operator's word (plan T10): `src/contracts.js`: the switch `turn` added to the schema, `spin` relabelled "Rotation speed"; the contract test lists the new key.
+
 ## 9. Surprises and discoveries
 
 - **esbuild folds string concatenation, and `String.fromCharCode` too.** `'<!-' + '-'` and
