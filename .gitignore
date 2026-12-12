@@ -1,0 +1,10 @@
+# Installed packages and built output
+node_modules/
+dist/
+
+# Scratch: prototypes, throwaway browser profiles, screenshots
+.tmp/
+
+# The evidence harness's generated records
+.gcg/runs/
+.gcg/assessments/
