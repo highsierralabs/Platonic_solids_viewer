@@ -26,16 +26,16 @@ T00 built these; the orchestrator ran each on 2026-12-12 `[O]`. Every script's h
 gives its options and exit codes:
 
 ```
-npm run build                            # src/main.js -> dist/platonic-solids-viewer.html; prints its bytes (fails until T06 writes src/main.js)
+npm run build                            # src/main.js -> dist/platonic-solids-viewer.html; prints its bytes (101,213 on 2026-12-12)
 node scripts/build.mjs --entry dev/<module>/<name>.js --out .tmp/<task id>/   # a dev entry -> .tmp/<task id>/<name>.html
-npm test                                 # node --test over tests/unit (59 tests after T00, under 1 s)
+npm test                                 # node --test over tests/unit (188 tests on 2026-12-12, about 1 s)
 node --test tests/unit/core/link.test.mjs   # one test file
 npm run check:task -- T03                # for one plan: its files, the import rules, a bundle of its src/ and dev/ files, its unit tests
-npm run verify                           # the browser cases on dist/ in three engines; needs a build first
+npm run verify                           # the 19 browser cases (30 runs) on dist/ in three engines; needs a build first; about 110 s
 node scripts/verify.mjs --engine chromium --only <case id>   # one engine, one case
 node scripts/verify.mjs --file .tmp/<task id>/<name>.html --cases .tmp/<task id>/cases   # scratch cases on a dev page: not evidence
 node scripts/shot.mjs --file <html> --out <png> [--size 412x915] [--engine firefox] [--hash "s=cube&i=1&r=0&v=0"] [--wait <ms>]   # a screenshot; prints the hook's info and settings, and every console message
-npm run gate                             # plans-check, imports, unit tests, build, verify; prints each member's time. Fixture mode (it says so) until src/main.js exists
+npm run gate                             # plans-check, imports, unit tests, build, verify; prints each member's time (about 112 s on 2026-12-12)
 npm run release:copy                     # dist file -> docs/release/   (not yet run on the product)
 npm run release:check                    # the release file is the built file   (not yet run on the product)
 ```

@@ -184,7 +184,8 @@ address read it. Nothing else holds a copy that matters.
 | `src/main.js` | The entry point: creates everything, runs the frame loop, owns full screen, the still, the address and the test hook | all of the above |
 
 No module but `src/main.js` imports another module's folder. `src/core` and
-`src/contracts.js` touch no DOM, no WebGL and no audio. `scripts/lib/imports.mjs`
+`src/contracts.js` touch no DOM and no audio, and create no WebGL context: `src/core/gl.js`
+compiles programs and sets uniforms on a context it is handed (D-14). `scripts/lib/imports.mjs`
 checks both rules, inside the per-task check and the gate.
 
 ### One frame
@@ -370,6 +371,10 @@ orchestrator) owns the design files, the run log, the governance files, the plan
 | D-10 | Sound mode is not held in the page address | R9's reading |
 | D-11 | The reference photographs are not committed | They are someone else's pictures; they stay in ignored scratch |
 | D-12 | Bloom is a real blur of the bright picture (downsample, blur, add), with an 8-bit path where half-float targets are missing | The glow is most of the look in both photographs; the prototype's cost includes it |
+| D-13 | 2026-12-12. A still is saved at full light, without the auto show's dip (review finding 5) | A still taken in the dip would be dark or black; the user is saving the look, not the fade |
+| D-14 | 2026-12-12. The rule on `src/core` and WebGL is worded as it is checked: no context is created there, and `gl.js` works on one it is given (review finding 14) | The first wording said more than the import check enforces and than the design needs |
+| D-15 | 2026-12-12. The page address does not hold the moment an animation stands at: a link to a look frozen with Speed at Still opens the same preset at its first moment (review finding 2). Lost: a new address key for the LED clock | R9's reading is everything the controls set, and the viewpoint; the instant of an animation is neither, and holding it needs a contract change across four modules after the review round |
+| D-16 | 2026-12-12. The auto-rotation's angle is folded into the stored yaw whenever the turn is stopped, a gesture begins or the link is copied (review finding 1) | Otherwise the address holds a viewpoint the user is not looking at, against R9 |
 
 ## 10. Open risks
 
