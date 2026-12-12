@@ -1,7 +1,7 @@
 ---
 id: T06-integration
 title: Integration - the entry point, the browser cases, the planted faults
-status: done
+status: in-progress
 depends_on: [T00, T01, T02, T03, T04, T05]
 owns: [src/main.js, tests/unit/main/**, tests/browser/cases/**, plans/T06-integration.md]
 reads: [architecture.md, AGENTS.md, plans/README.md, src/**, dev/fixtures/**, scripts/**,
@@ -178,6 +178,8 @@ smoke subset shown. Each description in its module states its margins.
 | `no-webgl2` | R10 | chromium, firefox | page, state | 3D disabled: the message has a box and names WebGL2, the controls are hidden, the hook ready with frames counting, no error |
 
 - 2026-12-12 09:49, closed by the orchestrator: after the renderer repair (T01 M4) the gate passes in product mode, 35 of 35 required cases in 110 s, webkit.one-file among them (receipt 20261212T174716064Z-gate-5d0566). The built file is 96,142 bytes.
+
+- 2026-12-12 11:08, reopened by the orchestrator for one case. solids-draw counts as lit, more than 40 px outside the outline, any cell with a luma over 6, and allows 3% of them: the icosahedron stands at 0.028 in Firefox and WebKit at 640x360 on the product as it is, and the glow of slightly brighter strips (polish, two tries) took it to 0.045 to 0.108. The case is about the lamp being drawn where the outline says, not about how far its glow reaches. Its method is to be narrowed so that glow does not trip it and a lamp drawn in the wrong place still does, shown by a planted fault.
 
 ## 9. Surprises and discoveries
 
