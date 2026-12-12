@@ -149,8 +149,8 @@ the last change and never while you are dragging. Only values that differ from t
 written, for example `platonic-solids-viewer.html#s=cube&l=dots&e=void`. Opening such an
 address, or editing it in an open page, restores the look. The keys: `s` solid, `l` LED style,
 `p` preset, `c` palette, `h` hue shift, `v` speed, `b` brightness, `d` reflection depth,
-`n` LEDs per edge, `e` setting, `y` `x` `z` yaw, pitch and distance, `i` inside, `r`
-auto-rotate, `a` auto show, `t` show period, `u` controls shown. A key that is missing, unknown
+`n` LEDs per edge, `e` setting, `y` `x` `z` yaw, pitch and distance, `i` inside, `o`
+auto-rotate on (`1`) or off, `r` rotation speed, `a` auto show, `t` show period, `u` controls shown. A key that is missing, unknown
 or has a bad value gives the default and no error (see "Known limits" above for two exceptions).
 
 It does **not** hold sound mode or its sensitivity: a page that opened the microphone because
