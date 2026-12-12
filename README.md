@@ -25,6 +25,8 @@ and you can fly inside it.
 - **Three settings:** a dark studio with a stand and a glossy table, a black void, and outer
   space with stars and a nebula.
 - **Go inside:** pass through the glass and look around the mirror room from within.
+- **Auto-rotate:** switch it on to let the lamp turn slowly by itself, at the speed and in
+  the direction you choose.
 - **Sound mode:** the LEDs follow your microphone.
 - **A display piece:** full screen, controls that hide completely, and an auto show that
   changes the lamp by itself.
@@ -57,6 +59,7 @@ Rainbow, Ice and Ember palettes.*
 | `L` | Dots or strips |
 | `B`, `Shift+B` | Next setting (studio, void, space), the one before |
 | `I` | Go inside, or come out |
+| `R` | Auto-rotate on or off (off at first; its speed and direction are in the panel) |
 | `A` | Auto show on or off |
 | `M` | Sound mode (the microphone) on or off |
 | `F` | Full screen |
@@ -70,8 +73,8 @@ panel. On a phone the panel is a sheet at the bottom of the screen.
 
 ![The controls panel](docs/screenshots/controls.jpg)
 
-**As a display piece:** choose a look, press `A` for the auto show if you want it to change
-by itself, `F` for full screen and `H` to hide the controls. A double-click or `H` brings
+**As a display piece:** choose a look, press `R` to let it turn slowly, `A` for the auto show
+if you want it to change by itself, `F` for full screen and `H` to hide the controls. A double-click or `H` brings
 them back.
 
 ## Sharing a look

@@ -101,6 +101,8 @@ file's bytes in §8.
   - Not changed: `THIRD-PARTY-NOTICES.md` (the tool versions and licences, the one-file rule and
     the import rule it describes are as they were; nothing in it was found wrong).
 
+- 2026-12-12, after the public release, at the operator's word (plan T10): `README.md`: key R and auto-rotate in the features.
+
 ## 9. Surprises and discoveries
 
 - The help card (`SHORTCUTS` in `src/ui/keys.js`) lists `P` with "Shift+P: the one before"
