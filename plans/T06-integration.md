@@ -1,7 +1,7 @@
 ---
 id: T06-integration
 title: Integration - the entry point, the browser cases, the planted faults
-status: in-progress
+status: done
 depends_on: [T00, T01, T02, T03, T04, T05]
 owns: [src/main.js, tests/unit/main/**, tests/browser/cases/**, plans/T06-integration.md]
 reads: [architecture.md, AGENTS.md, plans/README.md, src/**, dev/fixtures/**, scripts/**,
@@ -112,12 +112,13 @@ with `scripts/build.mjs --entry`, the expected case run on it with `scripts/veri
 | R7 show | the show never resumes (`show/index.js` idle) | `auto-show` | FAIL: resumed false after 20 s | the show's choice of looks |
 | R10 one file | an image loaded at start (`main.js`) | `one-file` (file, chromium) | FAIL both: the scan finds `src=`; the page asks for the image | |
 | R10 fallback | the fallback message never shown (`main.js`) | `no-webgl2` | FAIL: no box | |
+| R1 camera uniform | the uniform `uCamPos` is the eye moved 0.5 along the camera's right axis, the hook's view unchanged (`core/gl.js` `standardUniforms`; `.tmp/T06/mutate-draw.mjs`, copy in `.tmp/T06/mut/eye-aside-0.5/`), run 2026-12-12 11:10 on the narrowed method (D9) | `solids-draw` | FAIL in Chromium: inside 0.575, 0.759, 0.659, 0.788, 0.841 (limit 0.85, all five); outside 0.030, 0.031, 0.032, 0.056, 0.036 (limit 0.03). At 1.0: inside 0.14 to 0.46, outside 0.09 to 0.18. At 0.35: FAIL on the tetrahedron's inside half only (0.756). At 0.25: PASS (inside 0.881 to 0.984, outside <= 0.003): the narrowed method's limit is between 0.25 and 0.35 of the circumradius (the 09:05 method already failed at 0.25, on the outside half, 0.03 to 0.064) | Firefox's and WebKit's side; a rotation or a fault in depth or zoom |
 
 Cases not seen failing on a planted fault (each was seen failing on its own method while
-being written, which is not the same): `solids-draw` in Chromium, `led-controls`,
+being written, which is not the same): `led-controls`,
 `sound-unavailable`, `zoom-inside`, `gesture-hygiene`, `fullscreen`, `link-garbage`.
-`webkit.one-file` fails on a real fault (Surprises). Those seven rows rest on their
-descriptions and on the orchestrator's inspection for a fault in what they read.
+`webkit.one-file` fails on a real fault (Surprises). Those six rows (seven before the R1 camera uniform fault above)
+rest on their descriptions and on the orchestrator's inspection for a fault in what they read.
 
 ## 7. Idempotence and recovery
 
@@ -157,7 +158,7 @@ smoke subset shown. Each description in its module states its margins.
 
 | Id | Req | Engines | Reads | Method and margin, in short |
 |---|---|---|---|---|
-| `solids-draw` | R1 | chromium, firefox, webkit | picture, state (camera) | per solid in the void: >= 85% of cells > 20 px inside the outline projected in JS from the vertices and the hook's camera lit (luma > 6), <= 3% of cells > 40 px outside; the five differ pairwise in > 5% of cells (margin 8) |
+| `solids-draw` | R1 | chromium, firefox, webkit | picture, state (camera) | per solid in the void: >= 85% of cells > 20 px inside the outline projected in JS from the vertices and the hook's camera lit (luma > 6); <= 3% of cells more than 10% of the canvas's shorter side outside (72 px at 1280x720, 36 at 640x360) with a luma > 40 (D9; first 09:05 version: 40 px and luma > 6); the five differ pairwise in > 5% of cells (margin 8) |
 | `mirror-depth` | R1 | chromium | picture | cube face on, depth 0 vs 1: two bright runs a half along the middle row at depth 0 (edge and its smaller image); depth 1 >= 1.3x summed luma inside the outline and >= 3x at the vanishing point |
 | `led-style` | R2 | chromium | picture | strips vs dots differ in > 3% of cells; along the farthest edge, traced from the vertices and sampled at 120 points, dots >= 6 bright runs, strips <= 2 |
 | `patterns-animate` | R2 | chromium | picture | each of nine presets holds at speed 0 (<= 1% of cells over margin 6 in 0.6 s), moves at speed 1 (> 2% in 1 s, or 2 s for a slow breath); pairwise > 2% |
@@ -180,6 +181,8 @@ smoke subset shown. Each description in its module states its margins.
 - 2026-12-12 09:49, closed by the orchestrator: after the renderer repair (T01 M4) the gate passes in product mode, 35 of 35 required cases in 110 s, webkit.one-file among them (receipt 20261212T174716064Z-gate-5d0566). The built file is 96,142 bytes.
 
 - 2026-12-12 11:08, reopened by the orchestrator for one case. solids-draw counts as lit, more than 40 px outside the outline, any cell with a luma over 6, and allows 3% of them: the icosahedron stands at 0.028 in Firefox and WebKit at 640x360 on the product as it is, and the glow of slightly brighter strips (polish, two tries) took it to 0.045 to 0.108. The case is about the lamp being drawn where the outline says, not about how far its glow reaches. Its method is to be narrowed so that glow does not trip it and a lamp drawn in the wrong place still does, shown by a planted fault.
+
+- 2026-12-12 11:08 to 11:15, `solids-draw` narrowed (D9); only `tests/browser/cases/solids-draw.case.mjs` and this plan were written. The outside half now counts cells more than 10% of the canvas's shorter side outside the outline (72 px at 1280x720, 36 at 640x360) with a luma over 40 (was: 40 px, luma over 6), at most 3%; the inside half and the pairwise comparison are as they were; the description states all of it. Glow measured first with a scratch case (`.tmp/T06/cases/glow.case.mjs`), results in D9. Real build (`npm run build`, 100,468 bytes, then `node scripts/verify.mjs --only solids-draw`): PASS in all three engines. Chromium: inside 1 for every solid, outside 0, largest outside luma 1.1, 0.6, 1.7, 2.0, 2.7 (room under 40: 14.8x at the worst); Firefox and WebKit (same numbers): inside 1, outside 0, largest 3.1, 4.2, 6.1, 7.6, 11.5 (room 3.5x at the worst); minimum pairwise share 0.225 (Chromium), 0.285 (Firefox, WebKit) against 0.05. Planted fault: the row for the R1 camera uniform in §6; at 0.5 FAIL on both halves (inside 0.575 to 0.841 against 0.85, outside 0.030 to 0.056 against 0.03). `npm run gate` at 11:11 to 11:13: PASSED, all 5 members in 111.4 s, 30 of 30 cases. Failed repairs: none. Status set to `done`.
 
 ## 9. Surprises and discoveries
 
@@ -247,6 +250,31 @@ smoke subset shown. Each description in its module states its margins.
   stopped on `pagehide`.
 - **D8 Sound that drops after it was on** (a track ends: the audio state `error`) sets
   `sound` back to 0 and tells the UI, checked each frame.
+- **D9 `solids-draw`'s outside half counts a cell only when it is plainly a drawn lamp**
+  (2026-12-12, after the reopening of 11:08; the case is about where the lamp is drawn,
+  and how far its glow reaches is not that). Was: of the cells whose centre is more than
+  40 CSS px outside the outline, at most 3% with a luma over 6. Is: of the cells more than
+  10% of the canvas's shorter side outside (72 px at 1280x720, 36 at 640x360), at most 3%
+  with a luma over 40. The inside half (85% of the cells more than 20 px inside, luma over
+  6) and the pairwise comparison are unchanged. Why: a luma over 6 of 255 is the faint
+  tail of the bloom, so the old half measured the glow, which does not scale with the
+  window (it reaches about 40 px at both sizes), and the icosahedron had 0.028 against
+  0.03 at 640x360. Measured on the product as built (100,468 bytes), the largest luma
+  among the outside cells (at the new distance), per solid (tetrahedron, cube,
+  octahedron, dodecahedron, icosahedron): Chromium 1.1, 0.6, 1.7, 2.0, 2.7; Firefox and
+  WebKit (the two gave the same numbers) 3.1, 4.2, 6.1, 7.6, 11.5. At the old 40 px the
+  largest were 6.0, 3.5, 6.5, 8.9, 10.8 (Chromium) and 2.5, 3.6, 5.6, 7.2, 9.9 (Firefox,
+  WebKit). The threshold 40 is 3.5 times the worst case (the icosahedron at 640x360) and
+  15 times the worst at 1280x720; no outside cell is over 40 and the share allowed (3%,
+  kept; 43 to 54 cells) is not used. A stress, not a product: the brightness setting
+  at 1.4 and at 2 (the largest) raised the worst glow to 17.6 and 24.7 (Firefox, WebKit)
+  and 4.9 and 8.4 (Chromium), still under 40, while 203 and 337 of 1520 outside cells
+  were over 6 (what the old method counted; it was not run on those). What the change
+  gives up: a lamp displaced sideways is now caught from between 0.25 and 0.35 world units
+  of eye shift (the 09:05 method caught 0.25, on the outside half, by cells over 6), see
+  the fault table in §6. The allowed share could be cut, but it buys nothing at 0.25 (<= 0.003) so it was
+  left. Three runs of the case on the built product (Chromium, Firefox, WebKit) pass;
+  the numbers are in the Progress entry.
 
 ## 11. Contract change requests
 
