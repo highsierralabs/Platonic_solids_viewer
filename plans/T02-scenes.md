@@ -1,7 +1,7 @@
 ---
 id: T02-scenes
 title: The three settings - studio, void, space
-status: draft
+status: ready
 depends_on: [T00]
 owns: [src/scenes/**, dev/scenes/**, tests/unit/scenes/**, plans/T02-scenes.md]
 reads: [architecture.md, AGENTS.md, plans/README.md, src/contracts.js, src/core/**, dev/fixtures/**]
@@ -51,7 +51,7 @@ the five solids at `uBottom` (a small cradle and legs or a post, on a base), lit
 `uLamp` with a soft contact shadow, and a backdrop of a few large soft lights that drift
 slowly. The camera can orbit all the way round and look from above and from slightly
 below: nothing may pop, clip or float at any angle the contract's pitch range allows.
-The stand must stay out of the solid (the camera can be inside it). Proof: stills for
+The stand must stay out of the solid (the camera can be inside it). The eye can be below the surface (the pitch range allows it, from about -0.1 rad on the tetrahedron): seen from below, the surface must not hide the lamp. Treat it as a glass table: report no hit, or a faint one, for a ray that starts under it. Proof: stills for
 all five solids from four yaws and three pitches, at both sizes; from inside the lamp
 the studio shows dimly through the glass.
 

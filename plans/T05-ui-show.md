@@ -1,7 +1,7 @@
 ---
 id: T05-ui-show
 title: The controls, hidden controls and the auto show
-status: draft
+status: ready
 depends_on: [T00]
 owns: [src/ui/**, src/show/**, dev/ui/**, tests/unit/ui/**, tests/unit/show/**,
        plans/T05-ui-show.md]

@@ -115,6 +115,8 @@ limit.
   re-read
 - 07:31, design 1 approved; private remote created and the design pushed
 - 07:33, T00 (foundation) started: one Opus executor, alone, asked to report within about 90 minutes
+- 07:54, T00 reported done (its clock: 07:32 to 07:54). The orchestrator ran the unit tests (59 pass), the gate (passes, in fixture mode: there is no entry point yet), plans-check and the per-task check, looked at the fixture host's stills of all five solids outside and inside, and committed it as 55732ee
+- 08:00, evidence contract written (the gate as a check that reports cases, the release file, a phone report that the release does not need); `AGENTS.md` brought up to date; the five wave plans marked ready. The gate run through the runner is inconclusive while it is in fixture mode, as it should be: its two fixture-mode qualifications are not permitted. The obligations for R1 to R9 are added when T06 has named its cases. About 47 active minutes
 
 **Waits on the operator.** One line each: asked at, answered at, what was asked, and
 from when to when nothing of the run was working. Only that idle part comes out.
@@ -155,6 +157,8 @@ say in. One line each, with where the reasoning is.
 | Date | Decision | Where it is recorded |
 |---|---|---|
 | 2026-12-12 | The brief was treated as a go-claude-go run although the slash command was not used, because it is written in the skill's terms | The head of this file |
+| 2026-12-12 | The evidence contract holds no obligation for R1 to R9 until T06 has written the browser cases they rest on; until then the assessment lists them as not covered | Clock, 08:00 |
+| 2026-12-12 | The eye may go below the studio surface; the studio is drawn as a glass table that does not hide the lamp from below, and the camera does not hold the pitch up | `plans/T02-scenes.md` M1, `AGENTS.md` |
 | 2026-12-12 | The two product photographs are not committed (they are someone else's pictures); they sit in ignored scratch as a reference for the look | Kickoff, above |
 
 ## Incidents

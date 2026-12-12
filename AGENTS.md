@@ -22,23 +22,40 @@ node scripts/plans-check.mjs --unowned   # every plan parses; every file has exa
 node scripts/gcg-evidence.mjs status     # the evidence harness; refuses until .gcg/contract.json exists
 ```
 
-T00 creates these `[I]`; the orchestrator runs each and corrects this list when T00 is
-done:
+T00 built these; the orchestrator ran each on 2026-12-12 `[O]`. Every script's header
+gives its options and exit codes:
 
 ```
-npm run build                            # src/main.js -> dist/platonic-solids-viewer.html; prints its bytes
-node scripts/build.mjs --entry dev/<module>/<name>.js --out .tmp/<task id>/   # a dev entry -> one HTML file in your scratch
-npm test                                 # node --test over tests/unit
+npm run build                            # src/main.js -> dist/platonic-solids-viewer.html; prints its bytes (fails until T06 writes src/main.js)
+node scripts/build.mjs --entry dev/<module>/<name>.js --out .tmp/<task id>/   # a dev entry -> .tmp/<task id>/<name>.html
+npm test                                 # node --test over tests/unit (59 tests after T00, under 1 s)
 node --test tests/unit/core/link.test.mjs   # one test file
-npm run check:task -- T03                # for one plan: its files, the import rules, a bundle of its entries, its unit tests
+npm run check:task -- T03                # for one plan: its files, the import rules, a bundle of its src/ and dev/ files, its unit tests
 npm run verify                           # the browser cases on dist/ in three engines; needs a build first
 node scripts/verify.mjs --engine chromium --only <case id>   # one engine, one case
-node scripts/shot.mjs --file <html> --out <png> [--size 1280x720] [--engine chromium] [--query "..."]   # a screenshot of any built page
-npm run gate                             # plans-check, imports, unit tests, build, verify; prints each member's time
-npm run release:copy                     # dist file -> docs/release/
-npm run release:check                    # the release file is the built file
+node scripts/verify.mjs --file .tmp/<task id>/<name>.html --cases .tmp/<task id>/cases   # scratch cases on a dev page: not evidence
+node scripts/shot.mjs --file <html> --out <png> [--size 412x915] [--engine firefox] [--hash "s=cube&i=1&r=0&v=0"] [--wait <ms>]   # a screenshot; prints the hook's info and settings, and every console message
+npm run gate                             # plans-check, imports, unit tests, build, verify; prints each member's time. Fixture mode (it says so) until src/main.js exists
+npm run release:copy                     # dist file -> docs/release/   (not yet run on the product)
+npm run release:check                    # the release file is the built file   (not yet run on the product)
 ```
 
+What T00 left for you to build on `[O: T00]`:
+
+- `dev/fixtures/host.js`: a one-pass WebGL2 renderer with every member of `Renderer`,
+  assembled exactly as the product will be (`assemble(led, scene, host)` from
+  `src/core/glsl.js`; every uniform set by name through `setUniforms`; a uniform with no
+  value is named in a console warning). `dev/fixtures/scene.js`, `leds.js`, `camera.js`,
+  `audio.js` (a slow synthetic `AudioFrame`) and `strip.js` (a bare row of buttons with
+  every member of `UI`) stand in for the siblings. `dev/fixtures/demo.js` is a whole dev
+  entry (store from the address, the address written 250 ms after a change, the frame
+  loop with `dt` capped at 0.1 s, the hook, the fallback): copy it and swap your module
+  in for its fixture.
+- `scripts/lib/browser.mjs` and `tests/browser/lib/` (`openPage`, `settle`, `readCanvas`,
+  the hook readers, `drag`, `touch`, `pinch`, `wheel`, `catchDownload`, a PNG reader, a
+  local server): use them from your own scratch scripts instead of writing a launcher.
+  `catchDownload`, `touch`, `pinch`, `wheel` and the server have not yet been run
+  against a page.
 - **Who edits this file:** the orchestrator. If you learn something the next agent
   needs, write it under Surprises in your plan and say so in your report.
 - **Source of truth, highest first:** the operator's instruction in the session;
@@ -155,6 +172,53 @@ Carried from the neighbours `[N]`:
 | Freeze contract constants with `Object.freeze` | It kept every constant in every bundle. Plain literals; never change an exported value at run time |
 | Compare two renders byte for byte | Compare within a margin. Firefox reports pointer positions in thirds of a pixel |
 | Compare a case's picture only with the backdrop | A shader that never switched still differs from the backdrop. Compare what is drawn with a reference computed another way |
+
+Learned in T00 `[O: T00]`:
+
+- **Read the header of `src/contracts.js` and `GLSL_CONTRACT` before writing a sign or a
+  name.** Right-handed world, y up, the solid at the origin with circumradius 1.
+  `lookBasis(yaw, pitch)` in `src/core/vec.js` fixes the view: yaw 0 looks along -z,
+  positive yaw moves the eye toward +x, positive pitch raises it. The field of view
+  spans the shorter side (`viewRay`, and `psv_ray` in the shader, are the same formula).
+- **`GLSL_COMMON` already has the solid's arithmetic**: `psv_ray`, `psv_inside`,
+  `psv_enter`, `psv_exit`, `psv_edge`, and the hashes and noise (`psv_hash11`,
+  `psv_hash21`, `psv_hash31`, `psv_noise3`, `psv_fbm3`, `psv_hue`). The hashes mix the
+  float's bits and are exact for whole numbers. No chunk declares an output or a
+  `#version` line: the header does.
+- **Edge ids** are `lo * 20 + hi` of the two face indices in `solidData(id).normals`
+  order; `u` runs along `normalize(cross(N[lo], N[hi]))`. `solids.js` has `edgeU` and
+  `isInside` as the JavaScript mirror.
+- **`standardUniforms(settings, view, frame, target, lamp)`** takes the LED chunk's
+  `lamp()` as its fifth argument; `uLamp` is that times `settings.bright`.
+  `setUniforms` takes array uniforms by their plain name (`uPlaneN`) and returns the
+  names it had no value for.
+- **The store** delivers each change with a snapshot as of that change; a `set` made
+  inside a subscriber is queued, not nested; the default source is `'main'`.
+  `decode` returns every key the address holds (the default for one absent or bad) and
+  never `sound` or `sens`.
+- **`View.moving` does not count auto-rotation** (T00-D9): with `spin` on by default
+  nothing would ever settle. For a still or a picture comparison open the page with
+  the address `r=0&v=0` (spin 0, speed 0).
+- **The hook**: `ready` is true after the first frame, with or without WebGL2, and
+  `frames` keeps counting without WebGL2. The context is created with
+  `CONTEXT_ATTRIBUTES` from the contract.
+- **The shell has only the script marker**: the controls' markup and styles are created
+  by `src/ui` at run time, inside `#psv-ui`.
+- **esbuild folds strings back together.** Text written in two pieces to dodge the
+  build's refusal of the HTML comment opener is joined again by the minifier and
+  refused. To test for the opener use a regular expression with a repeat count for the
+  dashes; to make it, join an array of two strings. esbuild escapes the closing script
+  tag inside a string by itself.
+- **The eye can be below the studio's surface.** The pitch range lets the eye go under
+  the solid's lowest point (from about -0.1 rad on the tetrahedron at the default
+  distance). The studio is drawn so that this still shows the lamp (T02); the camera
+  does not hold the pitch up.
+- **A gate qualification may not contain anything shaped like a path**: the result
+  writer refuses it. Name things in words.
+- **Firefox logs a console warning when a script loses a WebGL context on purpose**
+  (a probe canvas, a context-loss test): expect it and do not count it as the page's.
+- **The fixture host's depth mapping** (reflectance 0.55 + 0.4 d, bounces
+  round(2 + 46 d squared)) is a stand-in; the renderer decides the real one.
 
 In a fragment shader `[N]`: clamp before `pow`, `sqrt`, `log`, `acos` and division; take
 derivatives (`fwidth`) before any branch that depends on per-pixel data.

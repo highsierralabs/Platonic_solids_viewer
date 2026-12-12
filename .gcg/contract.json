@@ -1,0 +1,67 @@
+{
+  "schema": "gcg-contract/1",
+  "requirements": { "source": "architecture.md" },
+  "inputs": {
+    "code": {
+      "include": ["src/**", "scripts/**", "tests/**", "dev/fixtures/**", "package.json", "package-lock.json"],
+      "exclude": ["scripts/gcg-evidence.mjs"]
+    }
+  },
+  "checks": {
+    "gate": {
+      "adapter": "result",
+      "run": ["node", "scripts/gate.mjs"],
+      "timeout_s": 900,
+      "inputs": ["code"],
+      "subject": "source",
+      "artifact": "dist/platonic-solids-viewer.html",
+      "builds_artifact": true,
+      "policy": {
+        "required_cases": ["gate.plans", "gate.imports", "gate.tests", "gate.build", "gate.verify"]
+      }
+    },
+    "release-file": {
+      "adapter": "artifact",
+      "subject": "artifact",
+      "artifact": "docs/release/platonic-solids-viewer.html",
+      "policy": { "same_as": "dist/platonic-solids-viewer.html" }
+    }
+  },
+  "obligations": {
+    "gate-source": {
+      "requirement": null,
+      "owner": "orchestrator",
+      "evidence": "check",
+      "check": "gate",
+      "cases": ["gate.plans", "gate.imports", "gate.tests"],
+      "subject": "source"
+    },
+    "gate-product": {
+      "requirement": null,
+      "owner": "orchestrator",
+      "evidence": "check",
+      "check": "gate",
+      "cases": ["gate.build", "gate.verify"],
+      "subject": "artifact",
+      "artifact": "dist/platonic-solids-viewer.html"
+    },
+    "release-file-is-the-build": {
+      "requirement": "R10",
+      "owner": "operator",
+      "evidence": "check",
+      "check": "release-file",
+      "subject": "artifact",
+      "artifact": "docs/release/platonic-solids-viewer.html"
+    },
+    "phone-report": {
+      "requirement": null,
+      "owner": "operator",
+      "evidence": "observation",
+      "subject": "artifact",
+      "artifact": "docs/release/platonic-solids-viewer.html"
+    }
+  },
+  "boundaries": {
+    "release": { "requires": ["gate-source", "gate-product", "release-file-is-the-build"] }
+  }
+}

@@ -1,7 +1,7 @@
 ---
 id: T04-camera-input
 title: The view - turning, zooming, the way in and out
-status: draft
+status: ready
 depends_on: [T00]
 owns: [src/camera/**, src/input/**, dev/camera/**, tests/unit/camera/**,
        tests/unit/input/**, plans/T04-camera-input.md]
@@ -74,7 +74,7 @@ through CDP), Firefox and WebKit (mouse) on the dev page, reading the hook.
 it adds a phase of its own and is not written to the store. A drag takes over at once
 and the turn resumes smoothly after release. A setting changed from elsewhere is eased
 to, the short way round for `yaw`; `snap(settings)` jumps (for the first frame and for
-an address opened). `View.moving` is true while anything is in motion. Proof: unit
+an address opened). `View.moving` is true while the view is easing toward the settings or carrying momentum; auto-rotation alone is not moving (T00-D9), so a check can wait for the view to settle with `spin` on. Proof: unit
 tests; stills from the dev page a second apart with `spin` on and off.
 
 ## 6. Validation and acceptance

@@ -1,7 +1,7 @@
 ---
 id: T01-renderer
 title: The renderer - traced mirror room, LED shapes, bloom, the still
-status: draft
+status: ready
 depends_on: [T00]
 owns: [src/render/**, dev/render/**, tests/unit/render/**, plans/T01-renderer.md]
 reads: [architecture.md, AGENTS.md, plans/README.md, src/contracts.js, src/core/**, dev/fixtures/**]
