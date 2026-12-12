@@ -126,6 +126,8 @@ file's bytes in §8.
   The run log gives 09:50 to 10:24 (34 minutes) and "a Claude subagent with a browser" with "a
   small browser launcher"; the README repeats the orchestrator's brief.
 
+- 2026-12-12, after the release, at the operator's word (plan T09): `README.md` rewritten as a showcase (what it is, a link to the site, pictures, how to use it); its sections "How it was built", "What was checked, and what was not", "Known limits" and the page address in full moved unchanged to `docs/BUILD.md`. The last paragraph of `THIRD-PARTY-NOTICES.md` now names the MIT licence. The release file is untouched.
+
 ## 10. Decision log
 
 - D1 (M1): the README names no GPU model and no machine, only "a desktop with a discrete GPU,

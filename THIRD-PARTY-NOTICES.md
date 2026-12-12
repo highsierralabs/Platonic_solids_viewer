@@ -56,5 +56,4 @@ The browsers the gate drives (Chromium, Firefox, WebKit) are separate programs i
 own cache outside this repository. They are used, not shipped, and their licences were not
 read for this file.
 
-This file says nothing about the licence of the build itself. No licence has been chosen for
-this repository yet.
+The build itself is under the MIT licence: see `LICENSE`.
