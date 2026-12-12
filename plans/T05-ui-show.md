@@ -184,6 +184,8 @@ shapes in stills taken mid-transition (no transition now); a lone slider took ha
 phone sheet (now full width); "Show period (s)" repeated the unit its value shows (a unit
 in parentheses is dropped from a slider's label).
 
+- 2026-12-12, after the public release, at the operator's word (plan T10): `src/ui/`: the Auto-rotate switch in the View group, key R, "Still" at speed 0; the show test checks the show leaves the switch alone.
+
 ## 9. Surprises and discoveries
 
 - **Firefox makes the scrolling panel itself a tab stop** (a scroll container with

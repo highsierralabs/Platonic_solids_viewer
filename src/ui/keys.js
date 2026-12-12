@@ -27,6 +27,7 @@ export const SHORTCUTS = [
   { keys: ['L'], what: 'Dots or strips' },
   { keys: ['B'], what: 'Next setting' },
   { keys: ['I'], what: 'Go inside, or come out' },
+  { keys: ['R'], what: 'Auto-rotate on or off' },
   { keys: ['A'], what: 'Auto show on or off' },
   { keys: ['M'], what: 'Sound mode (the microphone) on or off' },
   { keys: ['F'], what: 'Full screen' },
@@ -66,6 +67,8 @@ export function keyAction(e, settings) {
         set: { show: settings.show ? 0 : 1 },
         say: settings.show ? 'Auto show off' : `Auto show on: a new look every ${Math.round(settings.period)} s. Using the lamp pauses it`,
       };
+    case 'r':
+      return { set: { turn: settings.turn ? 0 : 1 }, say: settings.turn ? 'Auto-rotate off' : 'Auto-rotate on' };
     case 'h':
       return { set: { ui: settings.ui ? 0 : 1 }, say: '' };
     case 'm':

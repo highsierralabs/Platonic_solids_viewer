@@ -12,6 +12,8 @@ const S = { ...DEFAULTS };
 test('digits 1 to 5 choose the solids in list order; 6 to 9 and 0 do nothing', () => {
   SOLIDS.forEach((s, i) => assert.deepEqual(keyAction(k(String(i + 1)), S).set, { solid: s.id }));
   for (const d of ['6', '7', '8', '9', '0']) assert.equal(keyAction(k(d), S), null);
+  assert.deepEqual(keyAction(k('r'), { ...S, turn: 0 }).set, { turn: 1 });
+  assert.deepEqual(keyAction(k('R'), { ...S, turn: 1 }).set, { turn: 0 });
 });
 
 test('P steps the presets forward, Shift+P back, both wrapping', () => {
@@ -98,7 +100,7 @@ test('values are shown the way a person reads them', () => {
   assert.equal(formatValue('bright', 1.25), '125%');
   assert.equal(formatValue('depth', 0.7), '70%');
   assert.equal(formatValue('leds', 14.4), '14');
-  assert.equal(formatValue('spin', 0), 'Off');
+  assert.equal(formatValue('spin', 0), 'Still');
   assert.equal(formatValue('spin', -0.5), '−0.50');
   assert.equal(formatValue('period', 20), '20 s');
   assert.equal(formatValue('period', 120), '2 min');

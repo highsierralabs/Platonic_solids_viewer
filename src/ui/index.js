@@ -34,7 +34,7 @@ import { CSS } from './style.js';
 const LAYOUT = [
   { id: 'lamp', title: 'Lamp', keys: ['solid', 'pattern', 'scene'] },
   { id: 'leds', title: 'LEDs', keys: ['style', 'palette', 'hue', 'speed', 'bright', 'depth', 'leds'] },
-  { id: 'view', title: 'View', keys: ['inside', 'spin'] },
+  { id: 'view', title: 'View', keys: ['inside', 'turn', 'spin'] },
   { id: 'sound', title: 'Sound', keys: ['sound', 'sens'] },
   { id: 'show', title: 'Auto show', keys: ['show', 'period'] },
 ];

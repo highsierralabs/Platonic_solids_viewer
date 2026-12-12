@@ -37,7 +37,7 @@ export function formatValue(key, value) {
     case 'leds':
       return String(Math.round(v));
     case 'spin':
-      return Math.abs(v) < 0.005 ? 'Off' : `${v > 0 ? '' : '−'}${Math.abs(v).toFixed(2)}`;
+      return Math.abs(v) < 0.005 ? 'Still' : `${v > 0 ? '' : '−'}${Math.abs(v).toFixed(2)}`;
     case 'period': {
       const s = Math.round(v);
       return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`;

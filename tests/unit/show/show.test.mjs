@@ -163,7 +163,7 @@ test('with sound on, the sound preset is in the walk', () => {
 });
 
 test('leaves the setting, brightness, sound, controls, period and the rest alone', () => {
-  const start = { scene: 'space', bright: 1.7, sound: 1, ui: 0, period: 5, speed: 0.4, depth: 0.3, leds: 22, spin: -0.5, sens: 0.9 };
+  const start = { scene: 'space', bright: 1.7, sound: 1, ui: 0, period: 5, speed: 0.4, depth: 0.3, leds: 22, turn: 1, spin: -0.5, sens: 0.9 };
   const { r } = walk(start, 30);
   for (const e of r.log) for (const key of e.changed) assert.ok(LOOK.includes(key), `the show changed ${key}`);
   const end = r.store.get();
