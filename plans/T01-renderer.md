@@ -1,7 +1,7 @@
 ---
 id: T01-renderer
 title: The renderer - traced mirror room, LED shapes, bloom, the still
-status: in-progress
+status: done
 depends_on: [T00]
 owns: [src/render/**, dev/render/**, tests/unit/render/**, plans/T01-renderer.md]
 reads: [architecture.md, AGENTS.md, plans/README.md, src/contracts.js, src/core/**, dev/fixtures/**]
@@ -190,9 +190,67 @@ pan, corners, robust, stepper, orbit, imgdiff, pngmean).
   2.6 to 3.4, inside 4.8 to 6.8 ms (dodecahedron inside). All under the 8 ms target.
 
 - 2026-12-12 09:22, reopened by the orchestrator. Defect found by T06 on the built product: the program holds 18 inlined copies of led_color in the studio (rnd_edgeLight calls it at 3 sites, rnd_room calls rnd_edgeLight twice, rnd_room is reached from main and from rnd_glass, and main calls rnd_glass twice), 9 in the void. Cold time to the first picture: studio 17.9 s in Chromium, 20.3 s in Firefox, 19.3 s in WebKit, where the context is then lost and the studio program does not link (the gate case webkit.one-file fails: canvas black). Void 5.0 to 5.7 s. With the fixture LED chunk the studio takes 2.8 s. Repair: M4 below.
-- [ ] M4 one copy of the room: restructure the trace so that the program holds one copy of the room and one call site of led_color
+- [x] M4 one copy of the room: restructure the trace so that the program holds one copy of the room and one call site of led_color (2026-12-12, 09:22 to about 09:50)
 
-Failed repairs, by behaviour: compile time, none yet.
+Failed repairs, by behaviour: compile time, one. The first restructure (every step of the
+path in one loop, every heavy function at one site) compiled in 1.3 s and drew the same
+picture, but the dodecahedron inside with dots at depth 1 took 9.8 ms a frame at
+1920x1080 against 7.5 before, over the 8 ms target: it broke the frame time beside it.
+The second (D9: outside, glass, then one room loop) fixed that and is what shipped.
+
+### Evidence for M4 (runs made by T01, 2026-12-12; scratch in `.tmp/T01/m4/`)
+
+What the program holds now (`src/render/trace.js`): one call site each of `led_color`
+(inside `rnd_lights`, in a loop of at most 6 samples), `scn_hit`, `scn_background`,
+`psv_enter`, `psv_exit`; two of `scn_env` and `rnd_near2` (glass, room); one room loop.
+Before: 18 inlined `led_color` sites in the studio and space, 9 in the void.
+
+- **Cold time to the first picture**, built product, a fresh browser each run, 1280x720,
+  `r=0&v=0&e=<scene>` (`.tmp/T06/first.mjs`); before = the build of the tree as it was at
+  09:23, after = the final build:
+
+  | Scene | Chromium before / after | Firefox before / after | WebKit before / after |
+  |---|---|---|---|
+  | studio | 18.5 s / 1.36 s | 19.6 s / 1.32 s | 19.6 s, then context lost and "program did not link", canvas black / 1.24 s, no message |
+  | space | 12.2 s / 2.58 s | 13.1 s / 2.46 s | 12.1 s / 2.35 s |
+  | void | 5.1 s / 0.79 s | 5.4 s / 0.81 s | 5.5 s / 0.74 s |
+
+  Space stays over 2 s, and the rest of it is the scene's own `scn_background`, at one
+  site: compile-and-link of the main program alone in a fresh Chromium (`ct.html`):
+  space 1.74 s, space with `scn_background` returning black 0.43 s, void 0.44 s, studio
+  0.83 s; space with `psv_fbm3`'s loop given a uniform exit (a scratch edit of the
+  assembled text only) 1.06 s. See Surprises.
+- **WebKit**: `node scripts/verify.mjs --engine webkit --only one-file` PASS (1.2 s,
+  max 255, no error), and the 40 WebKit stills below draw the studio.
+- **Picture unchanged**: 40 stills of the built product (5 solids x strip and dots x
+  outside and inside x studio and void, `r=0&v=0&u=0`, 1280x720, ratio 1), read from the
+  canvas with a frozen clock (`pstills.mjs`: `performance.now` constant, every animation
+  frame the same timestamp, so the lights, the patterns and the stepper stand still).
+  Before against a second before run: largest difference 1 of 255. Before against after,
+  largest channel difference over all 40: Chromium 1 of 255 (studio cube dots inside,
+  pixel 291,14; no pixel over 4 anywhere), Firefox 1 of 255 (same still, pixel 404,0),
+  WebKit void (20 stills; the studio did not draw before) 1 of 255 (void octahedron strip
+  outside, 461,419). WebKit studio after against Chromium studio after: 1 of 255. No
+  change was chosen on purpose. Looked at: studio dodecahedron strip outside, cube dots
+  inside (Chromium), icosahedron dots outside (WebKit), tetrahedron strip outside at
+  412x915: the lamp, the frame, the lattice and the floor's reflection of the lamp as
+  before.
+- **Frame time at 1920x1080**, studio, median of 15 frames of `info().ms`, Chromium on
+  the RTX 4070 SUPER with other programs holding it at about 17 % (53 % read right after
+  the after run): default strip, before / after, outside 1.1-1.6 / 1.3-1.7 ms, inside
+  2.3-3.4 / 2.5-3.7 ms (slowest: icosahedron inside 3.7 ms); dots at depth 1, before /
+  after, outside 1.5-2.6 / 1.6-2.7 ms, inside 4.3-7.4 / 4.9-7.8 ms (slowest: dodecahedron
+  inside, 7.8 ms). Five heavy views run twice each, alternately (`ft2.mjs`): the new trace
+  costs 3 to 8 % (dodecahedron inside: strip 3.45 -> 3.55 ms, dots depth 1 7.55 -> 7.9 ms;
+  cube inside dots depth 1 5.35 -> 5.8 ms). All under the 8 ms target, the worst with
+  0.2 ms to spare.
+- **Shimmer measures** (`.tmp/T01/pan.mjs` on the dev entry rebuilt with the new trace,
+  the six views of the M1 table, dbg 0 and dbg 3): all twelve rows give the same resid,
+  flip and worst flip as the table in M1 to the printed digits.
+- `npm run check:task -- T01`: PASS (files 7, imports, bundle 6, tests 9 of 9).
+- `npm run gate`: PASSED, all 5 members in 109.8 s; verify 30 of 30 in 108.3 s (T06's two
+  runs before the repair: 309.7 s and 310.2 s total, verify 307.9 s and 308.4 s, with 4
+  and 1 failures).
 
 ## 9. Surprises and discoveries
 
@@ -217,6 +275,20 @@ Failed repairs, by behaviour: compile time, none yet.
 - The outer glass's Fresnel reflection of `scn_env` gives the top faces a faint grey haze
   with the fixture's environment (cube and tetrahedron from above). It depends on T02's
   `scn_env`; for the polish list.
+- (M4) Compile time is each inlined body times its sites, nested: the studio's 18 copies
+  of `led_color` took 18 to 20 s cold in all three engines and made WebKit lose its
+  context. A second visit in the same Chromium takes 0.1 s (its program cache), which hid
+  it: measure cold. A loop whose exit depends on a uniform or on per-pixel data was not
+  unrolled here (the six-sample loop holding `led_color` costs nothing like six copies).
+- (M4) Putting every step of the path in one loop with every function at one site
+  compiled as fast as the final structure but slowed the room by 15 to 30 %: the room
+  loop then carried the outside's code. Keep the hot loop lean; a second site of a small
+  function (`scn_env`, `rnd_near2`) is cheaper than that.
+- (M4) For T02 and T00, the polish list: the space program still takes 1.7 s to compile,
+  1.3 s of it in `scn_background` at its one site (the three `psv_fbm3` calls, whose loop
+  of 4 octaves Direct3D unrolls, and the two 3 x 3 star loops). Giving `psv_fbm3`'s loop
+  a uniform exit (in `src/core/glsl.js`, T00's) cut the space program from 1.74 to
+  1.06 s in a scratch test; the star loops are T02's. Not changed here.
 - The fixture's LED colours make the strips rainbow-mottled; the photographs' strips are
   wider and whiter at the core. Strip width (`RND_STRIP` 0.014) and the tone curve's white
   spill are the knobs if the polish pass wants more of the first photograph.
@@ -252,6 +324,24 @@ Failed repairs, by behaviour: compile time, none yet.
 - **D8 Additive options** on `createRenderer`: `floatTargets: false`, `scale`, `debug`;
   extra `info()` fields `missing`, `canvasWidth`, `canvasHeight`. The contract's members
   are unchanged.
+- **D9 One copy of the room (M4).** Every call is inlined, so the program's size is each
+  function's body times its call sites, nested. `main` is now one straight path in three
+  parts: outside (a loop of at most two passes, the primary ray and a glossy surface's
+  reflected ray, with one `psv_enter`), the glass seen from outside (once), and one room
+  loop that serves the view from inside, the lamp and the lamp in the floor. The light of a
+  bounce is a list of weighted LED samples (strip: one an edge; dots: the two nearest dots
+  weighted by 1 - gd and the even line weighted by gd, exactly the old mix) in one small
+  loop (`rnd_lights`) with the one `led_color` call. Sites: `led_color`, `scn_hit`,
+  `scn_background`, `psv_enter`, `psv_exit` one each; `scn_env` and `rnd_near2` two each
+  (glass and room). Every loop's exit depends on a uniform or per-pixel data (the
+  two-pass outside loop is bounded by `uPlaneCount`), so Direct3D does not unroll it.
+  Why not one loop for everything (tried first, with every function at one site): it
+  compiled as fast (studio 1.3 s cold) but the room loop then carried the outside's code
+  and cost 15 to 30 % more frame time inside (dodecahedron, dots, depth 1: 9.8 ms against
+  7.5 before). A per-edge nested sample loop that skips empty slots (variant C) was no
+  faster than the flat one (dots equal, strips 0.3 ms slower) and was dropped. The
+  anti-shimmer measures (D2, the widths, the dot-to-line merge) are the same arithmetic,
+  moved, not changed.
 
 ## 11. Contract change requests
 
@@ -274,6 +364,21 @@ and round (oval toward the edges of a 1.4 rad view, as a wide lens draws a ball)
 seen: a small black hole at the vanishing point at low bounce limits; a faint grey haze on
 the upper glass faces from the fixture's environment; busy corner needles inside the
 icosahedron at depth 1. The void beside the lamp is black in three engines on both paths.
+
+M4 (the repair, 2026-12-12): the trace was restructured (D9) so the program holds one
+room loop and one call site of `led_color`. Cold time to the first picture fell from 18 to
+20 s to 1.2 to 1.4 s in the studio, from 12 to 13 s to 2.3 to 2.6 s in space and from 5 to
+5.5 s to 0.7 to 0.8 s in the void, in all three engines; WebKit now links and draws the
+studio; the picture is the same within 1 of 255 in every one of 40 stills (Chromium,
+Firefox; WebKit for the void); the frame costs 3 to 8 % more (worst view 7.8 ms at
+1920x1080, under 8 ms); the motion check gives the M1 numbers again; the gate passes in
+110 s, against about 310 s before. The design's 1 s target is met in the void only;
+space's remaining time is its own background (Surprises). M4 not verified: the
+stills in Firefox and WebKit at 412x915 (looked at in Chromium only); a cold time on any
+other machine or GPU; frame times in Firefox and WebKit; a WebKit still of the studio
+before the change (it did not draw), so the WebKit studio is compared with Chromium's.
+`KHR_parallel_shader_compile` was not used: the compile itself is now short, and the page
+still blocks for about 1 to 2.5 s while the first program compiles.
 
 Not verified: a real phone or tablet (frame time, the stepper's thresholds there, and
 half-float support); the real scenes (T02) and LEDs (T03), whose `scn_env` and
