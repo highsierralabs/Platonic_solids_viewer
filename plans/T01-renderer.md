@@ -1,7 +1,7 @@
 ---
 id: T01-renderer
 title: The renderer - traced mirror room, LED shapes, bloom, the still
-status: ready
+status: done
 depends_on: [T00]
 owns: [src/render/**, dev/render/**, tests/unit/render/**, plans/T01-renderer.md]
 reads: [architecture.md, AGENTS.md, plans/README.md, src/contracts.js, src/core/**, dev/fixtures/**]
@@ -101,14 +101,179 @@ Dev builds go to `.tmp/T01/` and can be deleted.
 
 ## 8. Progress
 
-- [ ] M1 the trace, moving
-- [ ] M2 glow and tone
-- [ ] M3 scaling, the still, robustness
+Clock: started 07:58, finished about 08:25 (2026-12-12, Pacific).
+
+- [x] M1 the trace, moving (2026-12-12)
+- [x] M2 glow and tone (2026-12-12)
+- [x] M3 scaling, the still, robustness (2026-12-12)
+
+Repair count (AGENTS.md "two failed repairs"): one attempt, for bright needle shapes at
+the corners of the icosahedron seen from inside: extra lights for every edge meeting at
+the nearest corner. It changed 0.04 to 0.08 % of pixels by more than 32 of 255 and
+doubled the inside frame time, so it was taken out. The needles are edges seen nearly end
+on (a row of dots foreshortened into a streak, as it would look), not a fault. No second
+attempt.
+
+Files: `src/render/index.js` (createRenderer), `src/render/trace.js` (the host GLSL),
+`src/render/post.js` (bloom and composite), `src/render/params.js` (pure arithmetic),
+`dev/render/demo.js` (dev entry), `dev/render/void.js` (a black stand-in scene for the
+checks), `tests/unit/render/params.test.mjs`. Scratch scripts in `.tmp/T01/` (stills,
+pan, corners, robust, stepper, orbit, imgdiff, pngmean).
+
+### Evidence (runs made by T01 on this machine, Chromium on the RTX 4070 SUPER unless said)
+
+- `npm run check:task -- T01`: PASS files (7), imports, bundle (6), tests (9 of 9).
+- Unit tests seen failing first: two planted-fault copies of `params.js` under
+  `.tmp/T01/broken/` failed 5 of 9 and 5 of 9 tests; between them all nine failed once.
+- **Stills** (dev entry with the fixture scene and LEDs, `.tmp/T01/S1280x720-*`,
+  `S412x915-*`): all five solids x strip and dots x outside and inside at 1280x720 and
+  412x915 (40 stills), no console message. Looked at (see Outcomes): dodecahedron strip
+  out, cube dots out, icosahedron dots out, tetrahedron strip out, octahedron strip out
+  (1920x1080), dodecahedron strip in, cube dots in, octahedron dots in, icosahedron dots in
+  at depth 1 (1920x1080), tetrahedron strip in (412x915), dodecahedron dots out (412x915),
+  cube strip out (412x915); Firefox: dodecahedron strip out, cube dots in, icosahedron dots
+  out, octahedron strip in on the 8-bit path; WebKit: the same four.
+- **Motion (M1), `.tmp/T01/pan.mjs`.** The first metric (`orbit.mjs`, 8x8 block changes
+  over a 1-degree orbit) did not tell a shimmering trace from a filtered one (dodecahedron
+  outside: jump 0.081 against 0.076 with the measures off): it measured the motion itself.
+  Replaced by a motion-compensated one: the eye stays put and the gaze turns 1 degree a
+  frame for 12 frames; each frame is predicted by warping the one before through the known
+  rotation (psv_ray's formula, bilinear); what is left is aliasing that does not follow the
+  motion. `resid` = mean |luma residual| over lit pixels (0..255), `flip` = share of 8x8
+  blocks with mean |residual| over 24, mean of 11 pairs. Product (dbg 0) against the
+  anti-shimmer measures off (dbg 3: widths stop growing past the lamp's distance, no far
+  average):
+
+  | View | Size | resid dbg 0 | resid dbg 3 | flip dbg 0 (worst pair) | flip dbg 3 (worst pair) |
+  |---|---|---|---|---|---|
+  | dodecahedron strip, outside | 1280x720 | 1.48 | 2.16 | 0 (0) | 0 (0) |
+  | cube dots, outside | 1280x720 | 1.21 | 1.45 | 0 (0) | 0 (0) |
+  | dodecahedron strip, inside | 1280x720 | 2.43 | 4.09 | 0.0000 (0.0002) | 0.0001 (0.0004) |
+  | icosahedron dots, inside, depth 1 | 1280x720 | 3.45 | 4.53 | 0 (0) | 0.0007 (0.0008) |
+  | octahedron strip, outside, depth 1 | 412x915 | 1.79 | 2.77 | 0 (0) | 0.0005 (0.0017) |
+  | cube dots, inside | 412x915 | 3.06 | 4.87 | 0 (0) | 0.0002 (0.0008) |
+
+  The residual falls by 17 to 41 % with the measures on and no 8x8 block flips in 5 of 6
+  views (the sixth: 0.02 % of blocks in one pair of eleven). Turning the gaze is not
+  the same motion as an orbit (no parallax); it was chosen because it can be predicted
+  exactly.
+- **Far average calibration**: mean luma at 640x360, scale 0.5, depth 1, inside: cube
+  strip 155.5 (product) against 155.9 (far average off) and 171.4 (average everywhere);
+  dodecahedron dots 142.6 / 144.4 / 151.0. Where the average takes over it keeps the
+  brightness within about 1 %.
+- **Void beside the lamp (M2), `.tmp/T01/corners.mjs`** with the black stand-in scene,
+  1280x720: the four 48x48 corners and two bands at 6 to 10 % from each side read 0 of 255
+  (largest channel) in Chromium, Firefox and WebKit, on the half-float path (dodecahedron
+  strip) and the forced 8-bit path (cube dots); no console message in any of the six runs.
+  `fade=0` gives a picture whose largest value is 0; `fade=0.5` dims it.
+- **Engines (M2)**: half-float targets were in use in all three engines (info
+  floatTargets true); the forced 8-bit path drew in all three. WebKit logged nothing
+  (every texture unit is rebound before each draw).
+- **Robustness (M3), `.tmp/T01/robust.mjs`**, 960x540, in each of the three engines:
+  WEBGL_lose_context: 67 / 69 / 26 frames ran while lost with no page error; after
+  restoreContext the picture matched the one before (32-column thumbs: share 0, mean
+  difference 0). Firefox logs its expected warning "WebGL context was lost" (AGENTS.md).
+  `still()`: an image/png blob, decoded 960x540 like the canvas, mean colour equal to the
+  canvas read after the same draw ([12.31, 7.81, 8.35] both). Canvas styled to 0x0: canvas
+  and trace 1x1, no error; back to 960x540. WebGL2 withheld by an init script: hook
+  webgl2 false, the fallback shown, frames counting, no page error.
+- **Resolution stepper, live (`.tmp/T01/stepper.mjs`)**: at 3840x2160 and ratio 2
+  (canvas 7680x4320), dodecahedron inside, depth 1, dots: scale 1 (46.7 ms) -> 0.85 ->
+  0.7 -> 0.6 -> 0.5 one step a second, then held at 0.5 (13.9 ms); the canvas stayed
+  7680x4320. Shrunk to 640x360: 0.5 -> 0.6 -> 0.7 -> 0.85 one step every two seconds.
+- **Frame time at 1920x1080** (median of 15 frames, info().ms, each frame ended by a
+  one-pixel readPixels, fixture scene, default settings otherwise). First run (GPU not
+  measured): outside 1.1 to 1.4 ms, inside 1.9 to 3.2 ms (slowest: dodecahedron inside,
+  3.2 ms); depth 1 with dots: outside 2.0 to 3.0, inside 4.2 to 6.6 ms (dodecahedron inside).
+  Final code, rerun while another process held the GPU at 68 % (nvidia-smi right after):
+  outside 1.2 to 2.5, inside 2.6 to 3.9 ms (dodecahedron inside); depth 1 dots: outside
+  2.6 to 3.4, inside 4.8 to 6.8 ms (dodecahedron inside). All under the 8 ms target.
 
 ## 9. Surprises and discoveries
 
+- LEDs as lights in the room, not paint on the wall: the closest approach of the ray's
+  line to a capsule (strip) or ball (dot) centred on the edge gives round dots from every
+  side and strips that keep their width at grazing angles. A light past the wall is its
+  own mirror image (a point on a mirror is its own image), so counting it only where the
+  line passes it ahead of the segment's start counts it once. This cured the prototype's
+  crescents.
+- The grey void had two causes the composite now avoids: a power-law gamma lifts a
+  linear 1e-4 to about 4 of 255, so the composite uses the sRGB curve with its linear foot
+  and a soft toe under 0.002; and a bloom threshold keeps dim light out of the glow.
+- `setUniforms` sets int uniforms only as single values; arrays must be float. The
+  face-adjacency masks (`uRndAdj[20]`) are passed as floats (exact below 2^24).
+- Seen inside the icosahedron and octahedron at depth 1, short bright needles at the
+  corners are edges seen nearly end on; they look right but busy.
+- At a low bounce limit (depth near 0, or a scale step on a slow device, which takes the
+  bounces to 60 % at scale 0.5) the vanishing point of a face shows a small black hole
+  (seen on the icosahedron at scale 0.5, 12 bounces). It is the bounce limit, as designed;
+  adding the far-average tail at the limit would hide it but also flatten the depth
+  setting. For the polish list.
+- The outer glass's Fresnel reflection of `scn_env` gives the top faces a faint grey haze
+  with the fixture's environment (cube and tetrahedron from above). It depends on T02's
+  `scn_env`; for the polish list.
+- The fixture's LED colours make the strips rainbow-mottled; the photographs' strips are
+  wider and whiter at the core. Strip width (`RND_STRIP` 0.014) and the tone curve's white
+  spill are the knobs if the polish pass wants more of the first photograph.
+
 ## 10. Decision log
+
+- **D1 Depth mapping.** Reflectance 0.6 + 0.33 d; bounces round(2 + 46 d^2.6) (2 at 0,
+  20 at the default 0.7, 48 at 1), times 0.6 to 1 with the resolution scale (0.5 to 1).
+  Why: the §5 starting values ask about 20 at the default; the fixture's d^2 gave 25.
+- **D2 Far average.** Once an edge spans fewer than 14 pixels at the path length, the
+  lattice is blended toward its average (the lamp's average colour uLamp times the light
+  per unit of edge length times edge length per unit of face area), and at fewer than 4 the
+  loop ends with the remaining bounces summed as a geometric series. Why: "far reflections
+  fade into even light"; the measured brightness matches within about 1 %.
+- **D3 Canvas size fixed across scale steps.** The trace and bloom are drawn at the
+  scaled size and the composite stretches them to the canvas, which keeps device pixels
+  up to 2. Why: a scale step never resizes the canvas (WebKit stops showing a canvas
+  whose pixel size changes, AGENTS.md), and the composite is cheap.
+- **D4 Frame time from a one-pixel readPixels each frame**, as the fixture did. The
+  stepper: down when the average stays over 12 ms for 1 s, up when the average projected
+  to the next scale stays under 7 ms for 2 s, at most once a second, never under 0.5;
+  frames that compiled a program or made targets are not counted.
+- **D5 Bloom** as a six-level downsample chain (first level thresholded at 0.12 with a
+  Karis average) and an upsample-and-add chain into targets of their own (no blending, so
+  the 8-bit path, which stores c / (1 + c), works the same way), strength 0.8 over the
+  levels.
+- **D6 Tone mapping** hue-preserving (the largest channel mapped by 1 - exp(-1.4 m), the
+  others keep their ratio), 15 % of a per-channel curve rising to 50 % for very bright
+  cores, a soft toe under 0.002, the sRGB curve, a dither of under one step only where
+  the picture is not black.
+- **D7 The second-nearest edge** is lit only when the wall point is within 0.1 + 6 aa of
+  it; extra lights at corners were tried and dropped (Progress).
+- **D8 Additive options** on `createRenderer`: `floatTargets: false`, `scale`, `debug`;
+  extra `info()` fields `missing`, `canvasWidth`, `canvasHeight`. The contract's members
+  are unchanged.
 
 ## 11. Contract change requests
 
+None.
+
 ## 12. Outcomes and retrospective
+
+Delivered: `createRenderer(canvas, { scenes, leds })` with every member of the contract's
+Renderer, the three milestones, and the acceptance list of §6 run (evidence in Progress).
+
+What the stills show, against the photographs: from outside every solid reads as a lamp
+with a dark frame along its edges, the lattice of its own reflections receding behind the
+glass, and a glossy floor (the fixture's) repeating the lamp below it. The cube in dots is
+close to the second photograph: round dots on every edge, rows of smaller dots receding
+in a grid, the near edges' dots visible just inside the frame. The dodecahedron in strips
+has the pentagon lattice of the first photograph but thinner, more colourful strips (the
+fixture's rainbow) and less white at the cores. Inside, every solid shows its room to
+great depth; frame bands read as dark bars carrying the LEDs; dots near the eye are large
+and round (oval toward the edges of a 1.4 rad view, as a wide lens draws a ball). Faults
+seen: a small black hole at the vanishing point at low bounce limits; a faint grey haze on
+the upper glass faces from the fixture's environment; busy corner needles inside the
+icosahedron at depth 1. The void beside the lamp is black in three engines on both paths.
+
+Not verified: a real phone or tablet (frame time, the stepper's thresholds there, and
+half-float support); the real scenes (T02) and LEDs (T03), whose `scn_env` and
+`led_color` cost and look will change both the picture and the frame time; a true
+orbit's shimmer (the check turns the gaze about the eye, which can be predicted exactly;
+an orbit adds parallax); the stepper on a device whose display runs at other than 60 Hz;
+a context loss that the browser causes itself (only WEBGL_lose_context was used);
+`still()` while the context is lost (it rejects, by reading of the code only).
