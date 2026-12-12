@@ -6,7 +6,7 @@ export const id = 'link-roundtrip';
 export const requirement = 'R9';
 export const engines = ['chromium'];
 export const timeoutMs = 120000;
-export const description = 'Opened in the void with spin and speed 0, the look is changed through the controls and the picture (Cube, Discrete dots, palette Ember, a drag, two wheel notches). Within 1 s the page address holds s=cube, l=dots, c=ember and the new yaw and distance. A second page opened on that address has every setting the address holds equal to the first page\'s (numbers within 0.001) and, settled, the same picture (at most 2% of cells over margin 8, 48 columns). The Copy link button puts that address on the clipboard (Chromium, clipboard permission granted).';
+export const description = 'Opened in the void with spin and speed 0, the look is changed through the controls and the picture (Cube, Discrete dots, palette Ember, a drag, two wheel notches). Within 1 s the page address holds s=cube, l=dots, c=ember and the new yaw and distance. A second page opened on that address has every setting the address holds equal to the first page\'s (numbers within 0.001) and, settled, the same picture (at most 2% of cells over margin 8, 48 columns). The Copy link button puts that address on the clipboard (Chromium, clipboard permission granted). Then the angle the auto-rotation reached: the address e=void&v=0 typed in (the dodecahedron, auto-rotate at its default), the lamp left to turn for 2 s, Auto-rotate set to 0 through its own slider (#psv-c-spin, a fill: the input and change events of a drag), 0.8 s for the address to be written; a third page opened on that address must show the same view: the angle between the two pages\' gaze directions (the hook\'s view) at most 0.01 rad, and the settled pictures differing in at most 2% of cells (margin 8, 48 columns), with spin 0 on the first page.';
 
 export async function run(ctx) {
   const context = await ctx.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
@@ -39,7 +39,27 @@ export async function run(ctx) {
   const b = await hookSettings(second.page);
   const diffs = Object.keys(SCHEMA).filter((k) => SCHEMA[k].link).filter((k) => (typeof a[k] === 'number' ? Math.abs(a[k] - b[k]) > 0.001 : a[k] !== b[k]));
   const share = compareReadings(first, await readCanvas(second.page, { cols: 48 }), { margin: 8 }).share;
-  const errors = [...log.errors, ...second.log.errors];
-  const pass = holds && !diffs.length && share <= 0.02 && clip === url && !errors.length;
-  return { pass, detail: { hash, holds, diffs, share: +share.toFixed(3), clipboard: clip === url ? 'the address' : String(clip).slice(0, 80), errors: errors.slice(0, 3) } };
+  await second.page.close();
+  // The angle the auto-rotation reached: turn for 2 s, stop it through its own control, reopen.
+  await go(page, 'e=void&v=0');
+  await page.waitForTimeout(2000);
+  if (await page.isHidden('#psv-panel')) await page.click('#psv-b-panel');
+  await page.locator('#psv-c-spin').fill('0');
+  await page.waitForTimeout(800); // the address is written 250 ms after the last change
+  await settle(page);
+  const spinUrl = page.url();
+  const spinSet = (await hookSettings(page)).spin;
+  const va = await ctx.lib.hookView(page);
+  const ra = await readCanvas(page, { cols: 48 });
+  const third = await openPage(context, spinUrl, { timeoutMs: 90000 });
+  await settle(third.page);
+  await third.page.waitForTimeout(200);
+  const vb = await ctx.lib.hookView(third.page);
+  const rb = await readCanvas(third.page, { cols: 48 });
+  const gaze = Math.acos(Math.min(1, va.back.reduce((s, v, i) => s + v * vb.back[i], 0)));
+  const spinShare = compareReadings(ra, rb, { margin: 8 }).share;
+  const spinOk = spinSet === 0 && gaze <= 0.01 && spinShare <= 0.02;
+  const errors = [...log.errors, ...second.log.errors, ...third.log.errors];
+  const pass = holds && !diffs.length && share <= 0.02 && clip === url && spinOk && !errors.length;
+  return { pass, detail: { hash, holds, diffs, share: +share.toFixed(3), clipboard: clip === url ? 'the address' : String(clip).slice(0, 80), spin: { hash: new URL(spinUrl).hash, spin: spinSet, gaze: +gaze.toFixed(4), share: +spinShare.toFixed(3) }, errors: errors.slice(0, 3) } };
 }

@@ -5,7 +5,11 @@ export const id = 'scenes-differ';
 export const requirement = 'R4';
 export const engines = ['chromium'];
 export const timeoutMs = 150000;
-export const description = "The dodecahedron, spin and speed 0, in studio, void, space and studio again. Away from the lamp (cells more than 6 cells outside the outline computed from the vertices and the camera, past the bloom's reach; 64 columns): in the void every such cell has a largest channel of at most 3 (black). In the full-resolution canvas either side of the lamp (the left and right quarters of the width, full height) the bright points (luma over 60 and over twice the mean of their 5 x 5 neighbourhood) number at least 30 in space and 0 in the void. Under the lamp (the cells below the outline's lowest point, within its width) the studio's mean luma exceeds the void's by at least 4 (a lit surface). Switching back: the second studio picture matches the first over the lamp (at most 3% of the cells inside the outline over margin 8; the studio's backdrop lights drift with time, so they are not compared cell by cell), its surface under the lamp is within 15% of the first's mean luma, and it has no bright points left from space.";
+export const description = "The dodecahedron, spin and speed 0, in studio, void, space and studio again. Away from the lamp (cells more than 6 cells outside the outline computed from the vertices and the camera, past the bloom's reach; 64 columns): in the void every such cell has a largest channel of at most 3 (black). In the full-resolution canvas either side of the lamp (the left and right quarters of the width, full height) the bright points (luma over 60 and over twice the mean of their 5 x 5 neighbourhood) number at least 30 in space and 0 in the void. The nebula, which the stars cannot stand in for: over the same two side quarters, cut into 16 x 16 pixel blocks, each block's brightest quarter of pixels left out (the star points) and the mean colour of the rest taken, then averaged over the blocks, the starless sky's luma in space exceeds the void's by at least 4 (of 255), and space's sky is coloured: its largest mean channel exceeds its smallest by at least 6. Under the lamp (the cells below the outline's lowest point, within its width) the studio's mean luma exceeds the void's by at least 4 (a lit surface). Switching back: the second studio picture matches the first over the lamp (at most 3% of the cells inside the outline over margin 8; the studio's backdrop lights drift with time, so they are not compared cell by cell), its surface under the lamp is within 15% of the first's mean luma, and it has no bright points left from space.";
+
+// the product: lift 14.1 and spread 21.5 (Chromium); without the nebula 0.19 and 1.23 (T06 D13)
+const NEBULA_LIFT = 4;
+const NEBULA_SPREAD = 6;
 
 async function stars(page) {
   return page.evaluate(() => new Promise((done) => requestAnimationFrame(() => {
@@ -31,7 +35,25 @@ async function stars(page) {
         if (v > (2 * m) / 25) n++;
       }
     }
-    done({ points: n, mean: sum / ((w - 4) * (h - 4) / 2) });
+    // the sky without its stars: each 16 x 16 block of the side quarters, its brightest
+    // quarter of pixels left out, the mean colour of the rest; then the mean over the blocks
+    const B = 16;
+    const sky = [0, 0, 0];
+    let blocks = 0;
+    for (let by = 0; by + B <= h; by += B) {
+      for (let bx = 0; bx + B <= w; bx += B) {
+        if (bx + B > w * 0.25 && bx < w * 0.75) continue;
+        const idx = [];
+        for (let y = by; y < by + B; y++) for (let x = bx; x < bx + B; x++) idx.push(y * w + x);
+        idx.sort((a, b) => L[a] - L[b]);
+        const keep = Math.floor(idx.length * 0.75);
+        const m = [0, 0, 0];
+        for (let k = 0; k < keep; k++) { const i = idx[k]; m[0] += px[i * 4]; m[1] += px[i * 4 + 1]; m[2] += px[i * 4 + 2]; }
+        for (let k = 0; k < 3; k++) sky[k] += m[k] / keep;
+        blocks++;
+      }
+    }
+    done({ points: n, mean: sum / ((w - 4) * (h - 4) / 2), sky: sky.map((v) => v / Math.max(1, blocks)) });
   })));
 }
 
@@ -73,6 +95,12 @@ export async function run(ctx) {
   const inside = dist.filter((d) => d > 1).length / dist.length;
   const back = compareReadings(lampOnly(readings.studio), lampOnly(readings.studio2), { margin: 8 }).share / Math.max(inside, 1e-3);
   const studio2Under = under(readings.studio2);
-  const pass = voidMax <= 3 && out.space.points >= 30 && out.void.points === 0 && studioUnder - voidUnder >= 4 && back <= 0.03 && Math.abs(studio2Under - studioUnder) <= 0.15 * studioUnder && out.studio2.points === 0 && !log.errors.length;
-  return { pass, detail: { voidMax: +voidMax.toFixed(1), scale: out.space.scale, points: { space: out.space.points, void: out.void.points, studio: out.studio.points, studio2: out.studio2.points }, under: { studio: +studioUnder.toFixed(1), void: +voidUnder.toFixed(1), studio2: +studio2Under.toFixed(1) }, back: +back.toFixed(3), errors: log.errors.slice(0, 3) } };
+  // the nebula: the starless sky of space against the void's, and its colour
+  const skyLuma = (s) => 0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2];
+  const nebulaLift = skyLuma(out.space.sky) - skyLuma(out.void.sky);
+  const nebulaSpread = Math.max(...out.space.sky) - Math.min(...out.space.sky);
+  const nebulaOk = nebulaLift >= NEBULA_LIFT && nebulaSpread >= NEBULA_SPREAD;
+  const pass = voidMax <= 3 && out.space.points >= 30 && out.void.points === 0 && nebulaOk && studioUnder - voidUnder >= 4 && back <= 0.03 && Math.abs(studio2Under - studioUnder) <= 0.15 * studioUnder && out.studio2.points === 0 && !log.errors.length;
+  const r1 = (a) => a.map((v) => +v.toFixed(2));
+  return { pass, detail: { voidMax: +voidMax.toFixed(1), scale: out.space.scale, points: { space: out.space.points, void: out.void.points, studio: out.studio.points, studio2: out.studio2.points }, nebula: { space: r1(out.space.sky), void: r1(out.void.sky), lift: +nebulaLift.toFixed(2), spread: +nebulaSpread.toFixed(2) }, under: { studio: +studioUnder.toFixed(1), void: +voidUnder.toFixed(1), studio2: +studio2Under.toFixed(1) }, back: +back.toFixed(3), errors: log.errors.slice(0, 3) } };
 }

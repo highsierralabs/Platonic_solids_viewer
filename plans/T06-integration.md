@@ -1,7 +1,7 @@
 ---
 id: T06-integration
 title: Integration - the entry point, the browser cases, the planted faults
-status: in-progress
+status: done
 depends_on: [T00, T01, T02, T03, T04, T05]
 owns: [src/main.js, tests/unit/main/**, tests/browser/cases/**, plans/T06-integration.md]
 reads: [architecture.md, AGENTS.md, plans/README.md, src/**, dev/fixtures/**, scripts/**,
@@ -114,10 +114,25 @@ with `scripts/build.mjs --entry`, the expected case run on it with `scripts/veri
 | R10 fallback | the fallback message never shown (`main.js`) | `no-webgl2` | FAIL: no box | |
 | R1 camera uniform | the uniform `uCamPos` is the eye moved 0.5 along the camera's right axis, the hook's view unchanged (`core/gl.js` `standardUniforms`; `.tmp/T06/mutate-draw.mjs`, copy in `.tmp/T06/mut/eye-aside-0.5/`), run 2026-12-12 11:10 on the narrowed method (D9) | `solids-draw` | FAIL in Chromium: inside 0.575, 0.759, 0.659, 0.788, 0.841 (limit 0.85, all five); outside 0.030, 0.031, 0.032, 0.056, 0.036 (limit 0.03). At 1.0: inside 0.14 to 0.46, outside 0.09 to 0.18. At 0.35: FAIL on the tetrahedron's inside half only (0.756). At 0.25: PASS (inside 0.881 to 0.984, outside <= 0.003): the narrowed method's limit is between 0.25 and 0.35 of the circumradius (the 09:05 method already failed at 0.25, on the outside half, 0.03 to 0.064) | Firefox's and WebKit's side; a rotation or a fault in depth or zoom |
 
+Review round 1, the cases (2026-12-12 12:12 to 12:14; `node .tmp/T06/mutate-r2.mjs`, output
+in `.tmp/T06/mutate-r2.out`; each fault on a copy in `.tmp/T06/mut/<name>/`, the case run in
+every engine it names). Each of the six was also run in its old form (copies in
+`.tmp/T06/oldc/`, output in `.tmp/T06/mutate-r2-old.out`, Chromium) on the same mutant:
+every old form PASSED, which is the review's point.
+
+| Req and path | Fault (text change) | Case | What happened | Left unshown |
+|---|---|---|---|---|
+| R9 address, the turned angle (finding 15) | the camera's fold switched off: `fold` returns null at once (`camera/index.js`; `r2-fold-off`) | `link-roundtrip` | FAIL: the address `#v=0&e=void&r=0` (no yaw), gaze 0.2489 rad apart (limit 0.01), 25.8% of cells (limit 2%); the first half still passed. Old form: PASS | the fold on a press on the picture and on Copy link while turning (only the stop through the slider is driven) |
+| R2 brightness control (finding 17) | the Brightness slider's input handler sets nothing for `bright` (`ui/index.js` `sliderRow`; `r2-bright-unwired`) | `led-controls` | FAIL: brightness ratio 1.00 (limit 1.5), the store's brightness 1 after both fills. Old form: PASS (2.42, set by the address) | a Hue or Palette control wired to nothing (driven the same way, not planted); keys on a focused slider |
+| R4 space, the nebula (finding 20) | the nebula's colour multiplied by 0, its shade (the stars' dimming) kept (`scenes/space.js` `scn_background`; `r2-no-nebula`) | `scenes-differ` | FAIL: starless sky lift 0.19 (limit 4), spread 1.23 (limit 6); star points 228 (more than the product's 146, the dust no longer hides them). Old form: PASS | the nebula's look and placement; Firefox and WebKit (the case runs in Chromium) |
+| R5 the product draws during gestures (finding 21) | `renderer.draw` skipped after the first press on the canvas; the loop, the hook's count and the DOM go on (`main.js`; `r2-draw-stops`) | `gesture-hygiene` | FAIL: the sampled block changed in 0 frames during the turning drag (limit 1); the hook's frames rose 740 (the count is after the skipped draw, so that half passed). Old form: PASS (its own sampler counted 717 frames) | the frames half on a loop that stops (the case's settle would then time out first, which is a fail but not by its assertion) |
+| R6 the notice fades (finding 22) | the notice's fade timer set to 1e9 ms (`ui/index.js` `notice`; `r2-notice-stays`) | `hide-controls` | FAIL in Chromium and WebKit: after 7.54 s the notice still holds its 81 characters, opacity 1, visible. Old form: PASS | the fade of other notices (the still's, the microphone's) |
+| R8 still, row order (finding 23) | the still copied upside down into a 2D canvas before `toBlob` (`render/index.js` `still`; `r2-still-flipped`) | `save-still` | FAIL in Chromium and Firefox: the PNG's thirds swapped (Chromium top 26.0, 23.3, 43.3 against the canvas's 12.1, 9.5, 19.1), the overall mean equal. Old form: PASS | a mirror left to right; WebKit (not in this case) |
+
 Cases not seen failing on a planted fault (each was seen failing on its own method while
-being written, which is not the same): `led-controls`,
-`sound-unavailable`, `zoom-inside`, `gesture-hygiene`, `fullscreen`, `link-garbage`.
-`webkit.one-file` fails on a real fault (Surprises). Those six rows (seven before the R1 camera uniform fault above)
+being written, which is not the same): `sound-unavailable`, `zoom-inside`, `fullscreen`,
+`link-garbage` (`led-controls` and `gesture-hygiene` were added to the table above in
+review round 1). `webkit.one-file` fails on a real fault (Surprises). Those four rows
 rest on their descriptions and on the orchestrator's inspection for a fault in what they read.
 
 ## 7. Idempotence and recovery
@@ -162,18 +177,18 @@ smoke subset shown. Each description in its module states its margins.
 | `mirror-depth` | R1 | chromium | picture | cube face on, depth 0 vs 1: two bright runs a half along the middle row at depth 0 (edge and its smaller image); depth 1 >= 1.3x summed luma inside the outline and >= 3x at the vanishing point |
 | `led-style` | R2 | chromium | picture | strips vs dots differ in > 3% of cells; along the farthest edge, traced from the vertices and sampled at 120 points, dots >= 6 bright runs, strips <= 2 |
 | `patterns-animate` | R2 | chromium | picture | each of nine presets holds at speed 0 (<= 1% of cells over margin 6 in 0.6 s), moves at speed 1 (> 2% in 1 s, or 2 s for a slow breath); pairwise > 2% |
-| `led-controls` | R2 | chromium | picture | brightness 0.4 vs 1.6: luma >= 1.5x; Ember vs Ice red/blue >= 1.5x; hue 0 vs 0.5: > 20% of cells differ, largest channel within 35% |
+| `led-controls` | R2 | chromium | picture | through the controls (Brightness and Hue shift sliders filled, Palette list chosen; review round 1): brightness 0.4 vs 1.6: luma >= 1.5x; Ember vs Ice red/blue >= 1.5x; hue 0 vs 0.5: > 20% of cells differ, largest channel within 35% |
 | `sound-follows` | R3 | chromium, firefox | picture, state, page | still without sound; switched on by its control; Chromium with a WAV: level span >= 0.5, luma span >= 4, correlation >= 0.6 over 4 s; Firefox: on and > 2% of cells differ from sound off; off again by the control |
 | `sound-unavailable` | R3 | chromium, webkit | page, state, picture | prompts denied / no microphone: status denied, unavailable or error, a notice, sound 0, control unchecked, presets still move |
-| `scenes-differ` | R4 | chromium | picture | void black (largest channel <= 3) > 6 cells from the outline; >= 30 star points (full resolution) in space, 0 in the void; studio's surface under the lamp >= 4 luma over the void's; back to studio matches over the lamp |
+| `scenes-differ` | R4 | chromium | picture | void black (largest channel <= 3) > 6 cells from the outline; >= 30 star points (full resolution) in space, 0 in the void; the nebula (review round 1): over the side quarters in 16 x 16 blocks, each block's brightest quarter left out, space's starless sky >= 4 luma over the void's and its channels >= 6 apart; studio's surface under the lamp >= 4 luma over the void's; back to studio matches over the lamp |
 | `drag-turns` | R5 | chromium | picture, state | mouse short, slow (one-pixel), reversal; one finger: yaw falls and > 5% of cells change; back: yaw within 0.01 rad and <= 2% of cells differ |
 | `zoom-inside` | R5 | chromium | picture, state | wheel in until inside: hook inside and lit share >= 0.9; a drag turns the gaze > 0.1 rad inside; wheel out: outside, lit share < 0.6 |
-| `gesture-hygiene` | R5 | chromium | picture, page | drag out of the window, drag from the edge, spread and pinch (one finger lifted first): no sampled frame blank (centre block max > 30), no error, the solid control still answers |
+| `gesture-hygiene` | R5 | chromium | picture, page, state | drag out of the window, drag from the edge, spread and pinch (one finger lifted first): no sampled frame blank (centre block max > 30), no error, the solid control still answers; the product draws (review round 1): the hook's frames rise >= 30 over the gestures, and the centre block changes in >= 1 frame from the first drag's press to 300 ms after its release |
 | `fullscreen` | R6 | chromium | page | button and F key enter and leave (fullscreenElement and aria-pressed) |
-| `hide-controls` | R6 | chromium, webkit | page | hidden: 35 probe points find the canvas, nothing in the root has a box but the notice, the cursor class after 2.3 s; back by H, Escape, double click and (Chromium) double tap |
+| `hide-controls` | R6 | chromium, webkit | page | hidden: 35 probe points find the canvas, nothing in the root has a box but the notice, the cursor class after 2.3 s; after the first hide the notice (with text) is gone 1 s after its own time (min(7000, 2600 + 40 x length) + 700 ms, 6.54 s here; review round 1): no text, opacity < 0.05, or hidden; back by H, Escape, double click and (Chromium) double tap |
 | `auto-show` | R7 | chromium | state, picture | period 5 s: a change within 7 s and > 5% of cells differ; setting untouched; a drag pauses it 6 s; resumes within 20 s |
-| `save-still` | R8 | chromium, firefox | the file's bytes | button and S: a PNG named with the solid, the canvas's size, mean within 4 a channel of the canvas's |
-| `link-roundtrip` | R9 | chromium | page, state, picture | changes by controls and gestures are in the address within 1 s; a second page on it has the same settings (0.001) and picture (<= 2% of cells); the copy button puts it on the clipboard |
+| `save-still` | R8 | chromium, firefox | the file's bytes, picture | the cube in the studio from the default view (review round 1; was the void), whose canvas thirds differ by > 8 in some channel: button and S: a PNG named with the solid, the canvas's size, mean within 4 a channel of the canvas's, and its top and bottom thirds each within 4 a channel of the canvas's same thirds |
+| `link-roundtrip` | R9 | chromium | page, state, picture | changes by controls and gestures are in the address within 1 s; a second page on it has the same settings (0.001) and picture (<= 2% of cells); the copy button puts it on the clipboard; then (review round 1) auto-rotate on for 2 s, set to 0 by its slider, a third page on the address: gaze within 0.01 rad, picture <= 2% of cells |
 | `link-garbage` | R9 | chromium, firefox | state, picture | a malformed address: every linked setting its default, no error, frames, a picture |
 | `one-file` | R10 | file, chromium, firefox, webkit | file bytes, requests, page | one inline script and nothing that loads; from disk no request but itself, no error, a picture; Chromium served: only `/` asked for |
 | `no-webgl2` | R10 | chromium, firefox | page, state | 3D disabled: the message has a box and names WebGL2, the controls are hidden, the hook ready with frames counting, no error |
@@ -245,6 +260,45 @@ touched (the second agent's); status stays `in-progress`.
   113.7 s, 30 of 30 cases.
 - Not shown in a browser: finding 8 (unit test only), finding 11 with a real context lost
   during a compile, finding 9 after a real flick (T04's unit test only).
+
+### Review round 1: the cases (2026-12-12, 12:08 to 12:21 by the clock)
+
+Findings 15, 17, 20, 21, 22 and 23 of the outside review: six cases that could pass on a
+defect. Only the six case modules and this plan were written; no case id was added or
+renamed, `_util.mjs` is unchanged, the product is untouched. First edits; none was
+narrowed after a failure on the product. Failed repairs, by behaviour: none.
+
+- `link-roundtrip` (finding 15, and the case for finding 1's repair): after its first half,
+  `e=void&v=0` typed in, the lamp turns 2 s, Auto-rotate set to 0 by `#psv-c-spin` (a
+  fill), a third page opened on the address; gaze within 0.01 rad and <= 2% of cells.
+  Product: gaze 0.0003 rad, 0% (alone and in the gate). D13.
+- `led-controls` (finding 17): brightness, hue and palette now set by the controls
+  themselves (sliders filled, the list chosen); the comparisons and margins as they were.
+  Product: ratio 2.42, palette 4.98, hue share 0.297, hue peak 0.96 (the same numbers the
+  address gave). D14.
+- `scenes-differ` (finding 20): adds the starless sky (16 x 16 blocks of the side quarters,
+  brightest quarter left out): space over void by >= 4 luma, space's channels >= 6 apart.
+  Product: lift 14.11 and 14.18, spread 21.51 and 21.56 (alone, gate). D15.
+- `gesture-hygiene` (finding 21): the hook's frames must rise >= 30 over the gestures, and
+  the sampled centre block must change in >= 1 frame from the first drag's press to 300 ms
+  after its release. Product: 765 and 778 frames, 65 and 74 changes. D16.
+- `hide-controls` (finding 22): after the first hide, the notice is gone 1 s after its own
+  time, computed from the UI's formula and the notice's text (81 characters: 6.54 s).
+  Chromium and WebKit, once a run (about 5 s more each). D17.
+- `save-still` (finding 23): the studio from the default view; the PNG's top and bottom
+  thirds within 4 a channel of the canvas's thirds; the canvas's thirds must differ by > 8.
+  Product: the PNG's thirds equal the canvas's to 0.1 in both engines (Chromium top 12.1,
+  9.5, 19.1 and bottom 26.0, 23.3, 43.3; Firefox 14.2, 10.8, 22.6 and 27.8, 24.9, 45.5).
+  The planted fault flips rows inside the renderer's `still` (in a copy), not the PNG
+  decode. D18.
+- Each case seen PASSING on the real build (`npm run build`, 104,007 bytes, then
+  `node scripts/verify.mjs --only <id>`) in every engine it names, and FAILING on its
+  planted fault (§6, review round 1 table, `.tmp/T06/mutate-r2.mjs`); the old forms
+  passed on the same faults.
+- `npm run gate` (12:14 to 12:16): PASSED, all 5 members in 130.3 s; verify 127.2 s; again after the descriptions were finished (12:18 to 12:20): PASSED in 129.8 s, verify 126.8 s;
+  30 of 30 cases (113.7 s before this round: the notice waits and the spin wait, and the
+  studio compile in `save-still`).
+- Status set to `done`.
 
 ## 9. Surprises and discoveries
 
@@ -350,6 +404,46 @@ touched (the second agent's); status stays `in-progress`.
 - **D12 The invariant on sound is held in two places** (finding 6): the start's
   callback (a stale request does nothing; `on` with the setting 0 stops) and a store
   subscriber (the setting set to 0 while the audio is on or asking stops it).
+- **D13 `link-roundtrip`'s turned angle: gaze within 0.01 rad, picture within its existing
+  2% of cells** (review round 1). The address holds the yaw to three decimals, so a
+  correct fold can be up to 0.0005 rad off; the product gave 0.0003 rad (twice) and 0% of
+  cells; the switched-off fold gave 0.2489 rad and 25.8% (before finding 1's repair the
+  product gave 0.265 rad and 26%). 0.01 rad is 20 times the rounding and 25 times under
+  the fault. The slider is filled (Playwright sets the value and sends input and change),
+  as `.tmp/R1/link-spin.mjs` did; the fill worked on the first try, so no fallback is in
+  the case.
+- **D14 `led-controls` drives the controls with a fill and keeps its margins.** A fill is
+  what a drag ends with (the value, then input and change); keys on a focused slider
+  would step 0.05 at a time and take 24 presses for 0.4 to 1.6. After each change: 200 ms,
+  the view settled and three frames. The numbers equal the address-driven ones (2.42,
+  4.98, 0.297, 0.96), so the margins (1.5x, 1.5x, 20%, 35%) keep their room; the
+  disconnected brightness gave 1.00.
+- **D15 The nebula's margins: lift >= 4 luma, spread >= 6.** Measured on the product
+  (Chromium, the dodecahedron, spin and speed 0): starless sky in space 28.4, 8.4, 29.9
+  (mean RGB), in the void 0.06, 0.05, 0.16; lift 14.11 alone and 14.18 in the gate, spread
+  21.51 and 21.56. Without the nebula: lift 0.19, spread 1.23. The margins leave 3.5 times
+  room on the product and are 20 and 5 times what the stars alone give. The brightest
+  quarter of each 16 x 16 block is left out because a star point is a few pixels of 256;
+  the nebula drifts with page time (0.004 a second), which the two page ages measured
+  here (about 5 s and the gate's) did not move.
+- **D16 `gesture-hygiene`: frames >= 30, block changes >= 1.** The 30 is the case's old
+  number, now read from the hook (the product gave 765 and 778 over about 3 s of
+  gestures). One change of the centre block's checksum in the window from the first
+  drag's press to 300 ms after its release (the view eases on after a release): the
+  product gave 65 and 74, the stopped draw 0. The block is static at spin and speed 0, so
+  a change there is the turn.
+- **D17 The notice's wait is the UI's own formula plus 1 s, measured from the click.**
+  `notice()` in `src/ui/index.js` keeps a notice min(7000, 2600 + 40 x length) ms and
+  clears its text 700 ms later; the case reads the text at the click and waits until
+  1 s past that. Gone means no text, an opacity under 0.05, or hidden; the product
+  cleared the text in both engines. Run in both engines the case names: about 5 s each.
+- **D18 `save-still` reads thirds, in the studio.** Within 4 a channel (the case's existing
+  margin) for each third; the canvas's thirds must differ by more than twice that, or a
+  flip could not show (24.2 in blue in Chromium, 22.9 in Firefox). The thirds are whole
+  rows of cells (18 rows, 6 a third) and the same pixel rows of the PNG (240 at 720, 120
+  at 360). The product's PNG thirds equal the canvas's to 0.1; flipped, they are swapped
+  (13.9 to 24.2 apart). The studio adds its compile to the case's first open (timeout
+  raised to 120 s; it opened in about 1 to 2 s here with the program cache warm).
 
 ## 11. Contract change requests
 
