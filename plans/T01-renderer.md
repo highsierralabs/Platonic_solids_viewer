@@ -1,7 +1,7 @@
 ---
 id: T01-renderer
 title: The renderer - traced mirror room, LED shapes, bloom, the still
-status: done
+status: in-progress
 depends_on: [T00]
 owns: [src/render/**, dev/render/**, tests/unit/render/**, plans/T01-renderer.md]
 reads: [architecture.md, AGENTS.md, plans/README.md, src/contracts.js, src/core/**, dev/fixtures/**]
@@ -188,6 +188,11 @@ pan, corners, robust, stepper, orbit, imgdiff, pngmean).
   Final code, rerun while another process held the GPU at 68 % (nvidia-smi right after):
   outside 1.2 to 2.5, inside 2.6 to 3.9 ms (dodecahedron inside); depth 1 dots: outside
   2.6 to 3.4, inside 4.8 to 6.8 ms (dodecahedron inside). All under the 8 ms target.
+
+- 2026-12-12 09:22, reopened by the orchestrator. Defect found by T06 on the built product: the program holds 18 inlined copies of led_color in the studio (rnd_edgeLight calls it at 3 sites, rnd_room calls rnd_edgeLight twice, rnd_room is reached from main and from rnd_glass, and main calls rnd_glass twice), 9 in the void. Cold time to the first picture: studio 17.9 s in Chromium, 20.3 s in Firefox, 19.3 s in WebKit, where the context is then lost and the studio program does not link (the gate case webkit.one-file fails: canvas black). Void 5.0 to 5.7 s. With the fixture LED chunk the studio takes 2.8 s. Repair: M4 below.
+- [ ] M4 one copy of the room: restructure the trace so that the program holds one copy of the room and one call site of led_color
+
+Failed repairs, by behaviour: compile time, none yet.
 
 ## 9. Surprises and discoveries
 
