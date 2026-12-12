@@ -125,6 +125,7 @@ limit.
 - 09:49, T01 repair reported (its clock: 09:22 to 09:46; one failed attempt that was too slow at run time, then the present form). Cold first picture: studio 1.2 to 1.4 s (was 18 to 20 s), void 0.8 s, space 2.4 to 2.6 s; the picture is the same within 1 of 255 on 40 stills; WebKit links and draws the studio. The orchestrator ran the gate through the runner: pass, all 35 required cases, 110 s (receipt 20261212T174716064Z-gate-5d0566). T06 closed. About 158 active minutes
 - 09:50, the stranger's-eyes pass started on a copy outside the build folder (Sonnet, with a browser). Meanwhile the orchestrator looked at six stills of the built product
 - 10:27, the stranger's pass reported (its clock: 09:50 to 10:24). What it saw of how the page was made, without looking: the file's name and size, element ids and classes, slider ranges, the fallback message in the accessibility tree, the address keys. Its "hard cut" on going inside was measured on the product and is not one. Twelve items joined the polish list, which now holds 35. About 196 active minutes
+- 10:28, T07 (polish) started: one Opus executor, alone, nothing else running; a floor of 45 minutes and a deadline of 90
 
 **Waits on the operator.** One line each: asked at, answered at, what was asked, and
 from when to when nothing of the run was working. Only that idle part comes out.
