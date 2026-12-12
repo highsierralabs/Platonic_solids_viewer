@@ -60,19 +60,19 @@ uniform int uRndDebug;
 out vec4 rnd_out;
 
 const float RND_FRAME = 0.034;
-const float RND_STRIP = 0.014;
-const float RND_DOT = 0.0125;
+const float RND_STRIP = 0.016;
+const float RND_DOT = 0.0145;
 const float RND_AA = 0.75;
 const vec3 RND_FRAME_COL = vec3(0.0035, 0.0035, 0.005);
 const vec3 RND_TINT = vec3(0.975, 0.985, 1.0);
 // light per unit of edge length of a strip and of a row of dots (core and glow, integrated
 // across the line); the far average is this times uRndDensity
-const float RND_STRIP_CORE = 1.9;
+const float RND_STRIP_CORE = 1.65;
 const float RND_STRIP_HALO = 0.05;
 const float RND_STRIP_HW = 0.035;
 const float RND_DOT_CORE = 3.6;
-const float RND_DOT_GLOW = 0.16;
-const float RND_DOT_GW = 0.022;
+const float RND_DOT_GLOW = 0.26;
+const float RND_DOT_GW = 0.026;
 
 float rnd_aaLen(float len) {
   return (uRndDebug & 1) != 0 ? min(len, 3.4) : len;
@@ -275,7 +275,7 @@ void main() {
         else {
           float ci = clamp(dot(-d, uPlaneN[fg]), 0.0, 1.0);
           float fr = 0.04 + 0.5 * pow(1.0 - ci, 5.0);
-          col += pre * (fm * frame + (1.0 - fm) * fr * 1.2 * env);
+          col += pre * (fm * frame + (1.0 - fm) * fr * 0.8 * env);
           pre *= (1.0 - fm) * (1.0 - fr) * 0.85;
           p = q;
           dist = len;

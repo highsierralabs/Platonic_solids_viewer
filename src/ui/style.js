@@ -26,12 +26,16 @@ html.psv-nocursor,html.psv-nocursor *{cursor:none!important}
 #psv-ui .psv-bar .psv-btn{min-height:32px}
 #psv-ui .psv-chev{display:inline-block;width:5px;height:5px;margin:0 2px 2px 7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
 #psv-ui [aria-expanded=true] .psv-chev{transform:translateY(3px) rotate(225deg)}
-#psv-ui .psv-panel{position:absolute;top:calc(${SAFE_T} + 42px);right:${SAFE_R};width:272px;box-sizing:border-box;max-height:calc(100% - ${SAFE_T} - ${SAFE_B} - 42px);overflow:auto;overscroll-behavior:contain;padding:2px 14px 12px;background:rgba(8,8,14,.80);border:1px solid rgba(255,255,255,.08);border-radius:12px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+#psv-ui .psv-panel{position:absolute;top:calc(${SAFE_T} + 42px);right:${SAFE_R};width:296px;box-sizing:border-box;max-height:calc(100% - ${SAFE_T} - ${SAFE_B} - 42px);overflow:auto;overscroll-behavior:contain;padding:2px 14px 12px;background:rgba(8,8,14,.80);border:1px solid rgba(255,255,255,.08);border-radius:12px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
 #psv-ui .psv-group+.psv-group{border-top:1px solid rgba(255,255,255,.06)}
-#psv-ui .psv-h{margin:11px 0 6px;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#7d8096}
-#psv-ui .psv-row{margin:7px 0}
+#psv-ui .psv-h{margin:11px 0 6px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#a4a7bf}
+#psv-ui .psv-row{margin:6px 0}
+#psv-ui .psv-sliders{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+#psv-ui .psv-sliders>:only-child,#psv-ui .psv-sliders>:last-child:nth-child(odd){grid-column:1/-1}
+#psv-ui .psv-panel.psv-more{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
+#psv-ui .psv-title{position:absolute;top:${SAFE_T};left:${SAFE_L};max-width:calc(100% - 300px);margin:0;padding:8px 2px;font-size:12px;font-weight:600;letter-spacing:.12em;line-height:1.25;color:rgba(232,249,255,.62);pointer-events:none;text-shadow:0 0 8px rgba(0,0,0,.8)}
 #psv-ui .psv-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:3px}
-#psv-ui .psv-label{color:#a9abbd}
+#psv-ui .psv-label{color:#c0c2d2}
 #psv-ui .psv-val{color:#e8f9ff;font-variant-numeric:tabular-nums}
 #psv-ui .psv-chips{display:flex;flex-wrap:wrap;gap:5px}
 #psv-ui .psv-chip{padding:5px 9px;background:rgba(255,255,255,.03)}
@@ -53,11 +57,11 @@ html.psv-nocursor,html.psv-nocursor *{cursor:none!important}
 #psv-ui .psv-wide{display:block;width:100%;text-align:center}
 #psv-ui .psv-pair{display:flex;gap:6px}
 #psv-ui .psv-pair .psv-btn{flex:1}
-#psv-ui .psv-status{margin:6px 0 0;font-size:11.5px;color:#9a9cb0}
+#psv-ui .psv-status{margin:6px 0 0;font-size:12px;color:#b0b2c4}
 #psv-ui .psv-status[data-state=on]{color:#a8f0cc}
 #psv-ui .psv-status[data-state=denied],#psv-ui .psv-status[data-state=unavailable],#psv-ui .psv-status[data-state=error]{color:#ffb8a8}
-#psv-ui .psv-note{margin:6px 0 0;font-size:11.5px;color:#8a8ca0}
-#psv-ui>.psv-notice{position:absolute;left:50%;bottom:calc(${SAFE_B} + 8px);transform:translateX(-50%);box-sizing:border-box;max-width:min(560px,calc(100% - 24px));width:max-content;padding:8px 14px;border-radius:9px;background:rgba(8,8,14,.84);border:1px solid rgba(${A},.28);color:#e8f9ff;font-size:12.5px;text-align:center;opacity:0;transition:opacity .6s;pointer-events:none}
+#psv-ui .psv-note{margin:6px 0 0;font-size:12px;color:#a6a8bb}
+#psv-ui>.psv-notice{position:absolute;left:50%;top:calc(${SAFE_T} + 46px);transform:translateX(-50%);box-sizing:border-box;max-width:min(560px,calc(100% - 24px));width:max-content;padding:8px 14px;border-radius:9px;background:rgba(8,8,14,.84);border:1px solid rgba(${A},.28);color:#e8f9ff;font-size:12.5px;text-align:center;opacity:0;transition:opacity .6s;pointer-events:none}
 #psv-ui>.psv-notice.psv-on{opacity:1;transition-duration:.15s}
 #psv-ui .psv-help{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(440px,calc(100% - 24px));max-height:calc(100% - 96px);overflow:auto;padding:14px 18px 16px;background:rgba(8,8,14,.92);border:1px solid rgba(255,255,255,.10);border-radius:12px}
 #psv-ui .psv-help-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -68,10 +72,9 @@ html.psv-nocursor,html.psv-nocursor *{cursor:none!important}
 #psv-ui kbd{display:inline-block;min-width:1.1em;padding:1px 5px;font:inherit;font-size:11px;text-align:center;color:#e8f9ff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.2);border-bottom-width:2px;border-radius:4px}
 #psv-ui .psv-help .psv-h{margin-top:14px}
 @media (max-width:600px){
-#psv-ui .psv-panel{top:auto;left:${SAFE_L};right:${SAFE_R};bottom:${SAFE_B};width:auto;max-height:36vh;padding:0 12px 10px}
-#psv-ui>.psv-notice{bottom:auto;top:calc(${SAFE_T} + 44px)}
-#psv-ui .psv-sliders{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-#psv-ui .psv-sliders>:only-child{grid-column:1/-1}
+#psv-ui .psv-panel{top:auto;left:${SAFE_L};right:${SAFE_R};bottom:${SAFE_B};width:auto;max-height:30vh;padding:0 12px 10px}
+#psv-ui .psv-title{font-size:11px;letter-spacing:.06em}
 }
+@media (hover:none) and (pointer:coarse){#psv-ui .psv-keysec{display:none}}
 @media (prefers-reduced-motion:reduce){#psv-ui *,#psv-ui *::after{transition:none!important;animation:none!important}}
 `;

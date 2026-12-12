@@ -9,7 +9,8 @@
 //     solids that stand on a vertex (octahedron, icosahedron) a small hub under that
 //     vertex. Every part of the stand lies at or below uBottom (studioStand checks this),
 //     so it touches the solid at its lowest point and never enters it.
-//   - a soft contact shadow round the base.
+//   - a soft contact shadow round the base, and the legs in the table (the reflected ray
+//     is tested against them; the lamp in the table is the renderer's reflected ray).
 //   - a dark room behind: six soft out-of-focus lights (bokeh) that drift slowly, and two
 //     tall soft columns of light. scn_env carries the lights (cheaply) and the lamp's glow
 //     on the table below, so the glass reflects them and they show dimly from inside.
@@ -28,10 +29,10 @@
 
 import { solidData } from '../core/solids.js';
 
-const LEG_R = 0.012;
+const LEG_R = 0.016;
 const HUB_R = 0.03;
-const BASE = [0.27, 0.4, 0.045];
-const LEG_FOOT = 0.335; // the legs stand on the middle of the ring
+const BASE = [0.23, 0.34, 0.045];
+const LEG_FOOT = 0.285; // the legs stand on the middle of the ring
 const LEG_AZ = 0.35;
 
 const stands = new Map();
@@ -59,7 +60,7 @@ export function studioStand(solidId) {
   const bottom = s.bottom;
   const face = restingFace(s);
   const vertexDown = face === 0;
-  const floorY = Math.min(-1.25, bottom - 0.35);
+  const floorY = Math.min(-1.1, bottom - 0.3);
   const footY = floorY + BASE[2];
   const topR = vertexDown ? 0 : 0.5 * face;
   const topY = vertexDown ? bottom - HUB_R : bottom - LEG_R;
@@ -116,9 +117,11 @@ const vec3 scn_lightCol[6] = vec3[6](
   vec3(0.24, 0.03, 0.14),
   vec3(0.22, 0.10, 0.022)
 );
-const float scn_lightCos[6] = float[6](0.984, 0.989, 0.995, 0.987, 0.99, 0.996);
-const vec2 scn_colA = vec2(0.0184, -0.9998);
-const vec2 scn_colB = vec2(0.0600, 0.9982);
+const float scn_lightCos[6] = float[6](0.991, 0.993, 0.996, 0.992, 0.993, 0.997);
+// the two tall columns, either side of the lamp in the default view (azimuths F - 0.5
+// and F + 0.45, as unit xz directions)
+const vec2 scn_colA = vec2(-0.0998, -0.9950);
+const vec2 scn_colB = vec2(-0.8683, -0.4961);
 
 vec3 scn_env(vec3 rd) {
   vec3 c = vec3(0.006, 0.006, 0.011) * clamp(rd.y * 1.25, 0.0, 1.0);
@@ -132,7 +135,12 @@ vec3 scn_env(vec3 rd) {
 
 vec3 scn_background(vec3 ro, vec3 rd) {
   if (ro.y < uScnFloorY && rd.y < 0.0) return vec3(0.0);
+  // below the table: the room is seen through its glass, a little darker
+  float under = smoothstep(uScnFloorY - 0.6, uScnFloorY, ro.y);
   vec3 c = vec3(0.006, 0.006, 0.011) * clamp(rd.y * 1.25, 0.0, 1.0);
+  // the far walls, faintly lit by the lamp: nothing at the horizon (where the table fades
+  // to black, so no line shows), most a little above it, fading upward
+  c += uLamp * (0.007 * smoothstep(0.0, 0.14, rd.y) * exp(-rd.y * 5.0));
   float lift = smoothstep(0.0, 0.22, rd.y);
   lift *= lift;
   for (int i = 0; i < 6; i++) {
@@ -142,11 +150,21 @@ vec3 scn_background(vec3 ro, vec3 rd) {
     c += scn_lightCol[i] * disc * lift;
   }
   vec2 h = rd.xz / max(length(rd.xz), 1e-6);
-  float tall = smoothstep(0.0, 0.3, rd.y) * smoothstep(1.1, 0.45, rd.y);
-  tall *= tall;
-  float a = clamp((dot(h, scn_colA) - 0.9975) / 0.0025, 0.0, 1.0);
-  float b = clamp((dot(h, scn_colB) - 0.9982) / 0.0018, 0.0, 1.0);
-  c += (vec3(0.02, 0.09, 0.28) * a * a + vec3(0.2, 0.03, 0.2) * b * b) * tall;
+  float tall = smoothstep(0.0, 0.035, rd.y) * smoothstep(1.1, 0.4, rd.y);
+  float a = clamp((dot(h, scn_colA) - 0.9988) / 0.0012, 0.0, 1.0);
+  float b = clamp((dot(h, scn_colB) - 0.9991) / 0.0009, 0.0, 1.0);
+  c += (vec3(0.02, 0.09, 0.28) * a * a + vec3(0.2, 0.03, 0.2) * b * b) * (tall * under);
+  if (under < 1.0 && rd.y > 1e-4) {
+    // the underside of the table, where the ray crosses it: the glow of the lamp through it
+    vec2 q = ro.xz + rd.xz * ((uScnFloorY - ro.y) / rd.y);
+    c = c * mix(0.3, 1.0, under) + uLamp * ((0.004 + 0.05 * exp(-dot(q, q) * 1.2)) * (1.0 - under));
+    // the base ring's underside through the glass: a dark band against that glow, so the
+    // legs stand on something (only where the line of sight misses the lamp: it never
+    // covers the lamp, as the ring itself would from here)
+    float rq = length(q);
+    float band = smoothstep(uScnBase.x - 0.012, uScnBase.x, rq) * (1.0 - smoothstep(uScnBase.y, uScnBase.y + 0.012, rq));
+    c *= 1.0 - 0.85 * band * (1.0 - under);
+  }
   return c;
 }
 
@@ -227,8 +245,16 @@ bool scn_hit(vec3 ro, vec3 rd, out ScnHit h) {
     tb = (uScnFloorY - ro.y) / rd.y;
     what = 1;
   }
+  // the base ring is drawn only from above the table: from below it would sit over the
+  // underside of the lamp (the glass of the table hides it there)
   float tr = tb;
-  scn_ring(ro, rd, tr, nb);
+  if (ro.y > uScnFloorY) scn_ring(ro, rd, tr, nb);
+  // the point where the line of sight meets the table, and its mirror ray: the legs seen in
+  // the table (the stand in the reflection, not only the lamp)
+  bool onFloor = what == 1;
+  vec3 pf = ro + rd * tb;
+  vec3 rr = vec3(rd.x, -rd.y, rd.z);
+  bool legSeen = false;
   if (tr < tb) { tb = tr; what = 2; }
   for (int i = 0; i < 4; i++) {
     float r = uScnLegR[i];
@@ -238,6 +264,7 @@ bool scn_hit(vec3 ro, vec3 rd, out ScnHit h) {
     float len = length(ab);
     vec3 w = len > 1e-6 ? ab / len : vec3(0.0, 1.0, 0.0);
     float t = len > 1e-6 ? scn_bar(ro, rd, a, w, len, r) : -1.0;
+    if (onFloor && len > 1e-6 && scn_bar(pf, rr, a, w, len, r) > 0.0) legSeen = true;
     if (t > 0.0 && t < tb) {
       vec3 p = ro + rd * t - a;
       tb = t; what = 3; nb = (p - w * dot(p, w)) / r;
@@ -258,13 +285,18 @@ bool scn_hit(vec3 ro, vec3 rd, out ScnHit h) {
     float gap = max(max(uScnBase.x - r, r - uScnBase.y), 0.0);
     float shade = 1.0 - 0.8 * exp(-gap / 0.07);
     h.color = light * (0.07 * shade * fade);
-    h.gloss = 0.38 * fade * mix(0.6, 1.0, shade);
+    h.gloss = 0.2 * fade * mix(0.6, 1.0, shade);
+    if (legSeen) {
+      // a leg in the reflection: dark metal, faintly lit, in place of the lamp behind it
+      h.color += uLamp * (0.012 * fade);
+      h.gloss *= 0.12;
+    }
   } else if (what == 2) {
     h.color = light * 0.05 + vec3(0.002, 0.002, 0.003);
     h.gloss = 0.3;
   } else {
     h.color = light * vec3(0.5, 0.52, 0.56) + vec3(0.003, 0.003, 0.004);
-    h.gloss = 0.25;
+    h.gloss = 0.12;
   }
   return true;
 }

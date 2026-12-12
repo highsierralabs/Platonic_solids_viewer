@@ -27,7 +27,7 @@ import { PALETTES, PATTERNS, SOLIDS, STYLES } from '../contracts.js';
 /** Seconds with no use before a paused show resumes. */
 export const SHOW_IDLE = 10;
 /** Seconds the picture takes to dip to dark before a change, and again to come back. */
-export const SHOW_FADE = 0.8;
+export const SHOW_FADE = 1.1;
 /** A change from these sources is use... */
 const USE_SOURCES = ['ui', 'input'];
 /** ...unless it touches only these keys (switching the show, its period, hiding the controls). */

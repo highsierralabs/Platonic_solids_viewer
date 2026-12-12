@@ -46,12 +46,14 @@ const CHIPS = ['solid', 'style', 'scene'];
 export const CURSOR_IDLE_MS = 2000;
 /** CSS pixels of width at and above which the panel starts open. */
 export const WIDE = 700;
+/** CSS pixels of height under which the panel starts folded even on a wide view. */
+export const TALL = 560;
 
 const GESTURES = [
   ['Drag', 'Turn the lamp; inside, look around'],
   ['Scroll or pinch', 'Zoom; zoom right in to go inside'],
   ['Double-click or double-tap', 'Bring hidden controls back'],
-  ['Arrow keys, + and −', 'Turn and zoom'],
+  ['Arrow keys, + and −', 'Turn and zoom', 'psv-keysec'],
 ];
 
 export function createUI(root, store, actions) {
@@ -75,7 +77,7 @@ export function createUI(root, store, actions) {
   };
   const set = (patch) => store.set(patch, 'ui');
 
-  let folded = !((win.innerWidth || 0) >= WIDE);
+  let folded = !((win.innerWidth || 0) >= WIDE && (win.innerHeight || 0) >= TALL);
   let helpOpen = false;
   let helpReturn = null;
   let mic = 'off';
@@ -93,6 +95,7 @@ export function createUI(root, store, actions) {
   const bHide = qb('psv-b-hide', 'Hide', { 'aria-label': 'Hide the controls', title: 'Hide the controls (H)' });
   const bHelp = qb('psv-b-help', '?', { 'aria-label': 'Keys and gestures', 'aria-controls': 'psv-help', title: 'Keys and gestures (?)' });
   const bar = el('div', { id: 'psv-bar', class: 'psv-bar', role: 'toolbar', 'aria-label': 'Viewer' }, bPanel, bFull, bHide, bHelp);
+  const title = el('h1', { id: 'psv-title', class: 'psv-title' }, 'Platonic Solids Viewer');
 
   // ---- the panel, from SCHEMA and the lists ----
   const panel = el('section', { id: 'psv-panel', class: 'psv-panel', 'aria-label': 'Lamp controls' });
@@ -232,17 +235,17 @@ export function createUI(root, store, actions) {
     keyList.append(dt, el('dd', {}, s.what));
   }
   const gestureList = el('dl', { class: 'psv-keys' });
-  for (const [what, does] of GESTURES) gestureList.append(el('dt', {}, what), el('dd', {}, does));
+  for (const [what, does, cls] of GESTURES) gestureList.append(el('dt', { class: cls }, what), el('dd', { class: cls }, does));
   const help = el('div', { id: 'psv-help', class: 'psv-help', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'psv-help-title' },
     el('div', { class: 'psv-help-top' }, el('h2', { id: 'psv-help-title' }, 'Keys and gestures'), helpClose),
     el('h3', { class: 'psv-h' }, 'On the picture'), gestureList,
-    el('h3', { class: 'psv-h' }, 'Keys'), keyList,
+    el('div', { class: 'psv-keysec' }, el('h3', { class: 'psv-h' }, 'Keys'), keyList),
     el('p', { class: 'psv-note' }, 'Sound mode uses the microphone only to drive the LEDs: nothing is recorded, stored or sent.'));
 
   // ---- the notice ----
   const note = el('div', { id: 'psv-notice', class: 'psv-notice', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
 
-  root.append(style, bar, panel, help, note);
+  root.append(style, title, bar, panel, help, note);
 
   // ---- state into the DOM ----
   function canvas() {
@@ -250,11 +253,13 @@ export function createUI(root, store, actions) {
   }
   function layout() {
     bar.hidden = !shown;
+    title.hidden = !shown;
     panel.hidden = !shown || folded;
     help.hidden = !shown || !helpOpen;
     bPanel.setAttribute('aria-expanded', String(!folded));
     bHelp.setAttribute('aria-expanded', String(helpOpen));
     root.setAttribute('data-psv-ui', shown ? 'shown' : 'hidden');
+    moreBelow();
   }
   function render(st) {
     for (const u of updaters) u(st);
@@ -292,6 +297,27 @@ export function createUI(root, store, actions) {
     if (!shown) cursorTimer = win.setTimeout(() => html.classList.add('psv-nocursor'), CURSOR_IDLE_MS);
   }
   on(doc, 'pointermove', () => { if (!shown || html.classList.contains('psv-nocursor')) armCursor(); }, { passive: true });
+
+  // ---- a single click or tap on the picture while hidden: say again how to come back ----
+  const coarse = () => Boolean(win.matchMedia && win.matchMedia('(pointer: coarse)').matches);
+  const cv = canvas();
+  if (cv) {
+    let down = null;
+    on(cv, 'pointerdown', (e) => { down = [e.clientX, e.clientY]; }, { passive: true });
+    on(cv, 'click', (e) => {
+      if (shown || !down || note.classList.contains('psv-on')) return;
+      if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) return; // the end of a drag
+      notice(hiddenNotice(coarse()));
+    });
+  }
+
+  // ---- the panel shows that it scrolls: a fade at the bottom while there is more ----
+  function moreBelow() {
+    const more = !panel.hidden && panel.scrollHeight - panel.scrollTop - panel.clientHeight > 4;
+    panel.classList.toggle('psv-more', more);
+  }
+  on(panel, 'scroll', moreBelow, { passive: true });
+  on(win, 'resize', moreBelow);
 
   // ---- hiding and showing ----
   function setShown(next) {
@@ -387,7 +413,7 @@ export function createUI(root, store, actions) {
       win.clearTimeout(clearTimer);
       win.clearTimeout(cursorTimer);
       html.classList.remove('psv-nocursor');
-      for (const e of [style, bar, panel, help, note]) e.remove();
+      for (const e of [style, title, bar, panel, help, note]) e.remove();
       root.removeAttribute('data-psv-ui');
     },
   };

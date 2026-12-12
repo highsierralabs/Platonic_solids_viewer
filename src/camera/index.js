@@ -6,14 +6,15 @@
 //          anywhere (a gesture, the controls, the auto show, the address) is eased to and
 //          never jumps.
 //   - Outside: the eye orbits the centre at `dist` on the direction back(yaw, pitch)
-//     (src/core/vec.js lookBasis) and looks at the centre; field of view FOV_OUT.
+//     (src/core/vec.js lookBasis) and looks at the centre; field of view FOV_OUT, narrowed to
+//     FOV_TALL on a tall view (outsideFov).
 //   - Inside: the eye sits at EYE_IN times the solid's inradius from the centre, on the same
 //     direction, and looks along -back: yaw and pitch turn the gaze (and move the eye round a
 //     small sphere about the centre, far from every wall); field of view FOV_IN across the
 //     shorter side, narrowed on a tall or wide view so that the longer side spans at most
 //     LONG_MAX (a phone held upright would otherwise see 124 degrees top to bottom).
 //   - The passage between them is one weight w (0 outside, 1 inside) eased by a critically
-//     damped spring (about a second; reversible midway with no jump in speed). The eye's
+//     damped spring (about one and a half seconds; reversible midway with no jump in speed). The eye's
 //     distance from the centre goes from dist to the inside distance with w, and the field
 //     of view with it. The gaze never changes during the passage. On the way the eye is
 //     bent toward the centre of the face it passes through, so it crosses the glass at the
@@ -26,7 +27,8 @@
 //     own (never written to the store). Any change of yaw, pitch, dist or inside stops it
 //     at once (a drag takes over); after SPIN_IDLE seconds with no change it comes back
 //     smoothly. View.moving does not count it (T00-D9).
-//   - snap(settings) jumps to the settings, with no auto-rotation phase.
+//   - snap(settings) jumps to the settings, with no auto-rotation phase; the auto-rotation
+//     runs on at once (it is not eased back in).
 // USAGE:  import { createCamera } from './camera/index.js';
 //         const camera = createCamera(); camera.snap(settings);
 //         const view = camera.step(dt, settings, { width, height });
@@ -51,6 +53,20 @@ export function insideFov(viewport) {
   const aspect = Math.max(w, h) / Math.min(w, h);
   return Math.max(FOV_OUT, Math.min(FOV_IN, 2 * Math.atan(Math.tan(LONG_MAX / 2) / aspect)));
 }
+/** The outside field of view on a tall view (a phone held upright), across its width. */
+export const FOV_TALL = 0.63;
+
+/**
+ * The outside field of view (across the shorter side) for a viewport { width, height }:
+ * FOV_OUT on a wide or square view, narrowing to FOV_TALL on a tall one, so that on a phone
+ * held upright the lamp fills the width instead of sitting small in a tall empty frame.
+ */
+export function outsideFov(viewport) {
+  const w = viewport?.width;
+  const h = viewport?.height;
+  if (!(w > 0 && h > 0)) return FOV_OUT;
+  return FOV_OUT + (FOV_TALL - FOV_OUT) * (1 - smoothstep(0.56, 1, w / h));
+}
 /** The eye's distance from the centre inside, as a fraction of the inradius. */
 export const EYE_IN = 0.2;
 /** Auto-rotation: radians a second at spin 1. */
@@ -62,7 +78,7 @@ const PI = Math.PI;
 const TAU = 2 * PI;
 const ANGLE = { omega: 18, maxSpeed: 8, maxAccel: 40, eps: 1e-4, epsV: 1e-3 };
 const ZOOM = { omega: 12, maxSpeed: 3, maxAccel: 20, eps: 1e-4, epsV: 1e-3 };
-const PASS = { omega: 6, eps: 1e-4, epsV: 1e-3 };
+const PASS = { omega: 4.5, eps: 1e-4, epsV: 1e-3 };
 const SIZE = { omega: 6, eps: 1e-5, epsV: 1e-4 };
 
 export const wrapPi = (a) => a - TAU * Math.floor((a + PI) / TAU);
@@ -167,8 +183,10 @@ export function createCamera() {
     yawV = pitchV = logDistV = wV = inrV = 0;
     face = null;
     phase = 0;
-    hold = 0;
-    idle = 0;
+    // a snap arrives already turning (the show cuts in the dark; a still new view that
+    // starts to turn half a second after the light comes back reads as a stall)
+    hold = 1;
+    idle = SPIN_IDLE;
     last = { yaw: settings.yaw, pitch: settings.pitch, dist: settings.dist, inside: settings.inside };
     ready = true;
   }
@@ -215,7 +233,8 @@ export function createCamera() {
     const rIn = EYE_IN * inr;
     const r = d + (rIn - d) * wc;
     const pos = passageEye(b, r, d, rIn, face, data.normals, inr);
-    const fov = FOV_OUT + (insideFov(viewport) - FOV_OUT) * wc;
+    const fovOut = outsideFov(viewport);
+    const fov = fovOut + (Math.max(fovOut, insideFov(viewport)) - fovOut) * wc;
 
     const moving = !yawAtRest || pitchV !== 0 || logDistV !== 0 || wV !== 0 || inrV !== 0 ||
       pitch !== settings.pitch || logDist !== logTarget || w !== wTarget || inr !== data.inradius;

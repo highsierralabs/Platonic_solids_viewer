@@ -84,7 +84,7 @@ vec3 scn_nebula(vec3 rd, out float shade) {
   float w = psv_fbm3(q);
   float n = psv_fbm3(q * 1.8 + vec3(w * 2.2, -w * 1.6, w));
   float dens = smoothstep(0.36, 0.86, n * (0.7 + 0.45 * band)) * band;
-  float dust = smoothstep(0.5, 0.7, psv_fbm3(rd * 4.0 + vec3(3.1, -1.7, 0.4) - drift * 1.3 + w * 0.8));
+  float dust = smoothstep(0.52, 0.64, psv_fbm3(rd * 4.0 + vec3(3.1, -1.7, 0.4) - drift * 1.3 + w * 0.8));
   shade = 1.0 - 0.85 * dust * band;
   vec3 c = mix(vec3(0.07, 0.12, 0.6), vec3(0.55, 0.06, 0.42), smoothstep(0.38, 0.62, w));
   c = mix(c, vec3(0.08, 0.5, 0.55), smoothstep(0.72, 0.95, n) * 0.5);

@@ -22,6 +22,8 @@
 //     press inside the controls, except on the controls that set up the show itself
 //     (Hide, the show switch, its period);
 //   - a double tap or double click on the picture brings hidden controls back;
+//   - a quiet "starting" line while the first program compiles (the first frame only lets
+//     it paint; the second draws and removes it);
 //   - without WebGL2: the fallback message, no controls, no input; the loop still runs;
 //   - the test hook window.__psv (reads only).
 
@@ -269,8 +271,29 @@ let prev = start;
 let lastTime = -1;
 let raf = 0;
 
+// ---- the wait for the first picture ----
+// The first draw compiles the setting's program (1 to 2.5 s on this machine), and the page
+// is black until it is done. A quiet line says the viewer is starting; the first frame only
+// lets it be painted, the second draws (and compiles), and the line goes with that frame.
+let starting = null;
+if (renderer.ok) {
+  starting = doc.createElement('div');
+  starting.id = 'psv-starting';
+  starting.setAttribute('role', 'status');
+  starting.textContent = 'Lighting the lamp…';
+  starting.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:13px/1.4 system-ui,sans-serif;letter-spacing:.08em;color:rgba(232,249,255,.55);pointer-events:none';
+  doc.body.append(starting);
+}
+let painted = !starting;
+
 function tick(now) {
   raf = 0;
+  if (!painted) {
+    painted = true;
+    prev = now;
+    raf = requestAnimationFrame(tick);
+    return;
+  }
   const dt = Math.min(MAX_DT, Math.max(0, (now - prev) / 1000));
   prev = now;
   let time = (now - start) / 1000;
@@ -293,6 +316,10 @@ function tick(now) {
   lastFrame = { time, dt, width, height, dpr: win.devicePixelRatio || 1, fade, audio: lastAudio };
   lastView = camera.step(dt, settings, { width, height });
   renderer.draw(settings, lastView, lastFrame);
+  if (starting) {
+    starting.remove();
+    starting = null;
+  }
   hook.frames++;
   hook.ready = true;
   if (!doc.hidden) raf = requestAnimationFrame(tick);

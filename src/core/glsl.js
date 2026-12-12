@@ -93,12 +93,20 @@ float psv_noise3(vec3 p) {
   float d = mix(psv_hash31(i + vec3(0.0, 1.0, 1.0)), psv_hash31(i + vec3(1.0, 1.0, 1.0)), w.x);
   return mix(mix(a, b, w.y), mix(c, d, w.y), w.z);
 }
+// Four octaves. The exit of the loop depends on a uniform (uPlaneCount is 4 or more, so it is
+// always four) so that the compiler does not unroll and inline the noise four times: that
+// alone cut the compile of the space program by about a third. Each octave is turned (an
+// orthonormal matrix) so that the grid of the value noise does not line up from one octave to
+// the next and show as blocks.
+const mat3 PSV_FBM_TURN = mat3(0.0, 0.8, 0.6, -0.8, 0.36, -0.48, -0.6, -0.48, 0.64);
 float psv_fbm3(vec3 p) {
   float s = 0.0;
   float a = 0.5;
-  for (int i = 0; i < 4; i++) {
+  int octaves = min(uPlaneCount, 4);
+  for (int i = 0; i < PSV_MAX_PLANES; i++) {
+    if (i >= octaves) break;
     s += a * psv_noise3(p);
-    p = p * 2.03 + vec3(17.1, 5.3, 11.7);
+    p = PSV_FBM_TURN * p * 2.03 + vec3(17.1, 5.3, 11.7);
     a *= 0.5;
   }
   return s / 0.9375;

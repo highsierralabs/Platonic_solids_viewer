@@ -88,7 +88,10 @@ function meanOver(fn, n = 4000) {
   for (let i = 0; i < n; i++) s += fn((i + 0.5) / n);
   return s / n;
 }
-const comet = (d) => Math.max(Math.exp(-3.5 * d), smoothstep(0.96, 1, d));
+const comet = (d) => Math.max(Math.exp(-2.6 * d), smoothstep(0.96, 1, d));
+// the dim bases under chase's comets and sparkle's flashes (chunk.js keeps the same numbers)
+const CHASE_BASE = 0.16;
+const SPARKLE_BASE = 0.2;
 const CHASE_B = meanOver(comet);
 const CHASE_B4 = meanOver((d) => comet(d) ** 4);
 const SPARKLE_FLASH = meanOver((t) => Math.min(t * 16, 1) * Math.exp(-6 * t));
@@ -112,7 +115,7 @@ export function patternTerms(pattern, T, dens = 0.25) {
     case 0: return [fract(-T * 0.1), 0, 0, 0];
     case 1: return [fract(T * 0.05), 0, 0, 0];
     case 2: return [fract(T * 0.45), fract(T * 0.02), 0, 0];
-    case 3: return [fract(T * 0.5), fract(-T * 0.05), 0, 0];
+    case 3: return [fract(T * 0.3), fract(-T * 0.05), 0, 0];
     case 4: return [(T * 1.5) % 900, 0, dens, 0];
     case 5: return [smoothstep(0.25, 0.75, 0.5 - 0.5 * Math.cos(TAU * fract(T * 0.125))), fract(T * 0.5), 0, 0];
     case 6: return [0.72 + 0.28 * Math.sin(TAU * fract(T / 6)), 0, 0, 0];
@@ -185,13 +188,13 @@ export function createLeds() {
       case 1: x += pos[1] * 0.2; break;
       case 2: {
         const k = comet(fract(P[0] + h - u));
-        x = h + P[1]; b = 0.05 + k; w = 0.5 * k ** 4;
+        x = h + P[1]; b = CHASE_BASE + k; w = 0.5 * k ** 4;
         break;
       }
       case 3: {
         const r = clamp((Math.hypot(pos[0], pos[1], pos[2]) - st.mid) / Math.max(1 - st.mid, 1e-3), 0, 1);
         const v = 0.5 + 0.5 * Math.cos(TAU * (r - P[0]));
-        x = r * 0.3 + P[1]; b = 0.05 + 1.1 * v * v * v;
+        x = r * 0.3 + P[1]; b = 0.2 + 0.95 * v * v * v;
         break;
       }
       case 4: {
@@ -204,21 +207,21 @@ export function createLeds() {
         t -= n;
         const k = on * Math.sqrt(4 * c * (1 - c)) * Math.min(t * 16, 1) * Math.exp(-6 * t);
         x = on ? fract(h * 7 + cell * 0.381966) : pos[0] * 0.3 + pos[1] * 0.2 + pos[2] * 0.25;
-        b = 0.08 + 1.6 * k; w = 0.85 * k;
+        b = SPARKLE_BASE + 1.6 * k; w = 0.85 * k;
         break;
       }
       case 5:
         x = 0.5 * ((Math.floor(Math.min(uc, 0.999) * 2) + Math.floor(h * 2)) % 2) + 0.5 * P[0];
         b = 0.8 + 0.2 * Math.cos(TAU * (uc * 2 - P[1]));
         break;
-      case 6: x = 0; b = P[0]; break;
+      case 6: x = 0.12 * h; b = P[0] * (0.35 + 0.65 * Math.sin(Math.PI * uc)); break;
       case 7: {
         const q = [pos[0] * 2.2, pos[1] * 2.2, pos[2] * 2.2];
         const a = P[0];
         const n = 0.5 + 0.5 * Math.sin(q[0] * 1.3 + 1.4 * Math.sin(q[1] * 1.1 + a) + a) * Math.sin(q[2] * 1.2 + 1.2 * Math.sin(q[0] * 0.9 - 2 * a) - a);
         x = n * 0.8 + pos[1] * 0.25 + P[1];
         const m = smoothstep(0.55, 0.85, n);
-        b = 0.03 + 1.2 * m * Math.sqrt(m);
+        b = 0.12 + 1.1 * m * Math.sqrt(m);
         break;
       }
       default: {
@@ -261,14 +264,14 @@ export function createLeds() {
         const ids = st.samples.edgeIds;
         for (const id of ids) {
           const c = palAt(st.pal, hash11(id) + st.P[1] + st.kick);
-          for (let k = 0; k < 3; k++) out[k] += (c[k] * (0.05 + CHASE_B)) / ids.length;
+          for (let k = 0; k < 3; k++) out[k] += (c[k] * (CHASE_BASE + CHASE_B)) / ids.length;
         }
         for (let k = 0; k < 3; k++) out[k] += 0.5 * CHASE_B4;
       } else if (st.pattern === 4) {
         // sparkle: the dim base and the expected flashes
         const m = paletteMean(st.pal);
         const flash = st.dens * (settings.style === 'dots' ? 1 : SPARKLE_WIN) * SPARKLE_FLASH;
-        for (let k = 0; k < 3; k++) out[k] = m[k] * (0.08 + 1.6 * flash) + 0.85 * flash;
+        for (let k = 0; k < 3; k++) out[k] = m[k] * (SPARKLE_BASE + 1.6 * flash) + 0.85 * flash;
       } else {
         const pts = st.samples.points;
         for (const p of pts) {

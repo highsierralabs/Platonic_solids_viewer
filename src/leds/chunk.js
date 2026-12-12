@@ -29,14 +29,16 @@
 // The patterns, in PATTERNS order (each a few operations, called at every bounce):
 //   0 rainbow   the palette laid across the solid by world position, drifting
 //   1 cycle     the whole lamp drifts through the palette, a slight vertical gradient
-//   2 chase     one comet a strip, head bright and whitish, a fading tail, dim base
+//   2 chase     one comet a strip, head bright and whitish, a long fading tail, a base
+//               dim enough for the comets to stand out and bright enough to show the lamp
 //   3 pulse     waves of brightness from the middle of every edge out to its corners
 //   4 sparkle   single LEDs (cells on a strip) flashing over a dim base; denser with the
 //               treble in sound mode
 //   5 duo       two palette colours on alternate half-edges; every 4 s they trade places,
 //               each walking the palette to the other's colour; a gentle ripple runs
 //               along the strips so it never stands still
-//   6 solid     the palette's first colour, a slow breath
+//   6 solid     the palette's first colour (each edge a little apart), a slow breath;
+//               each strip brightest at its middle, so the lattice keeps its shape
 //   7 aurora    slow broad curtains from a warped field of sines in world position
 //   8 spectrum  every edge a level meter from its middle out, fed by one of 16 bands
 // GLSL lives in a template string: no backtick, no closing script tag and no HTML comment
@@ -81,16 +83,16 @@ vec3 led_color(vec3 pos, float edge, float u) {
     x += pos.y * 0.2;
   } else if (uLedPattern == 2) {
     float d = fract(P.x + h - u);
-    float k = max(exp(-3.5 * d), smoothstep(0.96, 1.0, d));
+    float k = max(exp(-2.6 * d), smoothstep(0.96, 1.0, d));
     x = h + P.y;
-    b = 0.05 + k;
+    b = 0.16 + k;
     k *= k;
     w = 0.5 * k * k;
   } else if (uLedPattern == 3) {
     float r = clamp((length(pos) - uLedMid) / max(1.0 - uLedMid, 1e-3), 0.0, 1.0);
     float v = 0.5 + 0.5 * cos(6.2831853 * (r - P.x));
     x = r * 0.3 + P.y;
-    b = 0.05 + 1.1 * v * v * v;
+    b = 0.2 + 0.95 * v * v * v;
   } else if (uLedPattern == 4) {
     float cu = uc * uLedCount;
     float cell = min(floor(cu), uLedCount - 1.0);
@@ -101,20 +103,20 @@ vec3 led_color(vec3 pos, float edge, float u) {
     t -= n;
     float k = on * sqrt(4.0 * c * (1.0 - c)) * min(t * 16.0, 1.0) * exp(-6.0 * t);
     x = on > 0.5 ? fract(h * 7.0 + cell * 0.381966) : dot(pos, vec3(0.3, 0.2, 0.25));
-    b = 0.08 + 1.6 * k;
+    b = 0.2 + 1.6 * k;
     w = 0.85 * k;
   } else if (uLedPattern == 5) {
     x = 0.5 * mod(floor(min(uc, 0.999) * 2.0) + floor(h * 2.0), 2.0) + 0.5 * P.x;
     b = 0.8 + 0.2 * cos(6.2831853 * (uc * 2.0 - P.y));
   } else if (uLedPattern == 6) {
-    x = 0.0;
-    b = P.x;
+    x = 0.12 * h;
+    b = P.x * (0.35 + 0.65 * sin(3.1415927 * uc));
   } else if (uLedPattern == 7) {
     vec3 q = pos * 2.2;
     float n = 0.5 + 0.5 * sin(q.x * 1.3 + 1.4 * sin(q.y * 1.1 + P.x) + P.x) * sin(q.z * 1.2 + 1.2 * sin(q.x * 0.9 - 2.0 * P.x) - P.x);
     x = n * 0.8 + pos.y * 0.25 + P.y;
     n = smoothstep(0.55, 0.85, n);
-    b = 0.03 + 1.2 * n * sqrt(n);
+    b = 0.12 + 1.1 * n * sqrt(n);
   } else {
     float lv = uLedBands[int(h * 16.0) & 15];
     float d = abs(uc - 0.5) * 2.0;
