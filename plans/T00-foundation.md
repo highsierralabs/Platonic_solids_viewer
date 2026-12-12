@@ -1,7 +1,7 @@
 ---
 id: T00-foundation
 title: Foundation - contracts, core, tooling and the fixture host
-status: in-progress
+status: done
 depends_on: []
 owns: [package.json, package-lock.json, scripts/**, src/contracts.js, src/core/**,
        src/shell.html, dev/fixtures/**, tests/unit/core/**, tests/browser/lib/**,
@@ -289,6 +289,33 @@ Every script is safe to run again. `dist/` and `.tmp/` are ignored and can be de
 
 Failed repairs, by behaviour: none.
 
+### Review round 1 repairs (2026-12-12, 11:46 to 12:07 by the clock)
+
+Findings 10 and 13 of the outside review, and the contract's side of finding 1. First
+repairs; none failed. Failed repairs, by behaviour: none.
+
+- **Finding 10, an eye exactly on a face.** `psv_enter` in `src/core/glsl.js` refused an
+  entry at distance exactly 0 (`tin > 0.0`), and `psv_inside` counts a point on a face
+  as outside, so an eye on the glass met neither the room nor the lamp. The smallest
+  change: `tin >= 0.0` (an eye on a face enters at 0); the header comment says so (no
+  quote, no backtick). `psv_inside` is unchanged. Picture check, as asked: stills of the
+  built product before and after (Chromium on the GPU, 1280x720, all five solids outside
+  and inside, studio and void, `r=0&v=0`, full-resolution `readPixels`;
+  `.tmp/R1/stills.mjs`, `.tmp/R1/compare.mjs`): largest difference 1 of 255, in studio
+  views only (void 0); two runs of the before build also differ by 1 there. A first
+  after run showed 5 at one place of the studio tetrahedron outside (x 256, y 82) that a
+  second after run did not repeat (after2 against before: 1 at most); the two after runs
+  differ by 5 there, so it is that view's run-to-run variation. Kept. Not shown: a
+  picture with the eye exactly on a face (not constructed here; no unit test of
+  the GLSL arithmetic exists to extend).
+- **Finding 13.** The comment on `View.moving` in `src/contracts.js` now says that
+  auto-rotation does not count (T00-D9). No code changed.
+- **Contract, additive (finding 1).** The `Camera` typedef lists an optional member
+  `fold?: (settings) => number | null` (T04's `fold`, used by the entry point). Nothing
+  existing changed shape.
+
+`npm test`: 207 of 207 (core tests unchanged). Gate: PASSED, 30 of 30 cases (12:03).
+
 ## 9. Surprises and discoveries
 
 - **esbuild folds string concatenation, and `String.fromCharCode` too.** `'<!-' + '-'` and
@@ -343,6 +370,8 @@ Failed repairs, by behaviour: none.
 | T00-D17 | `Renderer.still` rejects when `ok` is false | A promise must settle |
 | T00-D18 | The fixture host's depth reading: reflectance 0.55 + 0.4 d, bounces round(2 + 46 d^2) (25 at the default) | A stand-in only; T01 decides the real mapping |
 | T00-D19 | The `imports.test.mjs` unit test checks the rules on `src/contracts.js` and `src/core` only; the whole tree is the gate's `gate.imports` | A sibling's half-written file must not fail T00's check:task |
+| T00-D20 | Review round 1: `psv_enter` accepts an entry at distance 0; `psv_inside` keeps a point on a face outside | The smallest change that lets an eye on the glass see the room; stills before and after agree within 1 of 255 |
+| T00-D21 | Review round 1: the `Camera` typedef gains the optional `fold` (D-16); the `View.moving` comment matches T00-D9 | Additive; a comment that contradicted the code is corrected |
 
 ## 11. Contract change requests
 

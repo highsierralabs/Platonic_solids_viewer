@@ -19,7 +19,8 @@
 //                                      in src/core/vec.js)
 //   bool  psv_inside(vec3 p)           p is inside every face plane
 //   bool  psv_enter(vec3 ro, vec3 rd, out float t, out int f)   a ray from outside meets the
-//                                      solid: t the entry distance (> 0), f the face entered
+//                                      solid: t the entry distance (>= 0: an eye on a face
+//                                      enters at 0), f the face entered
 //   float psv_exit(vec3 p, vec3 d, out int f)   from inside: the distance to the wall
 //                                      ahead and its face
 //   void  psv_edge(vec3 p, int f, out float d, out float u, out float edge)   for a point p
@@ -138,7 +139,7 @@ bool psv_enter(vec3 ro, vec3 rd, out float t, out int f) {
     else if (s < 0.0) { tin = 1e9; }
   }
   t = tin;
-  return tin < tout && tin > 0.0;
+  return tin < tout && tin >= 0.0;
 }
 float psv_exit(vec3 p, vec3 d, out int f) {
   float t = 1e9;

@@ -249,7 +249,8 @@ psv_. No chunk declares an output, #version, precision or a standard uniform.
  *   pos: the eye. right, up, back: the camera basis (looks along -back). fov: radians
  *   across the shorter side. inside: the eye is inside the solid (for the controls and the
  *   checks; the renderer decides from the planes). moving: anything is in motion (easing,
- *   momentum, auto-rotation).
+ *   momentum). Auto-rotation does not count (T00-D9): with spin on by default nothing
+ *   would ever settle.
  */
 
 /**
@@ -312,9 +313,11 @@ export const SILENCE = { on: false, level: 0, bass: 0, mid: 0, treble: 0, beat: 
 
 /**
  * @typedef {{ step: (dt: number, settings: Settings, viewport: { width: number, height: number }) => View,
- *   snap: (settings: Settings) => void }} Camera
+ *   snap: (settings: Settings) => void, fold?: (settings: Settings) => (number|null) }} Camera
  *   createCamera() from src/camera/index.js. step eases toward the settings and returns the
- *   view for this frame; snap jumps to them (first frame, an address opened).
+ *   view for this frame; snap jumps to them (first frame, an address opened). fold
+ *   (optional, review round 1, D-16): the yaw that holds the auto-rotation's angle, for the
+ *   caller to write to the store, or null when there is none; the picture does not move.
  */
 
 /**
