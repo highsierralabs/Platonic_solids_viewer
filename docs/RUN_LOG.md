@@ -119,6 +119,7 @@ limit.
 - 07:56, evidence contract written (the gate as a check that reports cases, the release file, a phone report that the release does not need); `AGENTS.md` brought up to date; the five wave plans marked ready. The gate run through the runner is inconclusive while it is in fixture mode, as it should be: its two fixture-mode qualifications are not permitted. The obligations for R1 to R9 are added when T06 has named its cases. About 45 active minutes
 - 07:58, the wave started: T01 to T05, five Opus executors in parallel in one tree, each on its own paths against the fixture host, asked to report within about 90 minutes
 - 08:40, the wave is in. Reports by the clock: T02 08:16, T05 08:18, T01 08:20, T04 08:24, T03 08:39. For each the orchestrator ran the per-task check, looked at its stills and committed its paths (07a79ae, fbd97e1, 460fca4, d05352a, 1f37754). 183 unit tests pass over the tree; the gate passes, still in fixture mode (receipt inconclusive for that reason). No contract change was asked for. The polish list holds 20 items. About 89 active minutes
+- 08:42, T06 (integration) started: one Opus executor, alone; check work (cases and faults) given 45 minutes
 
 **Waits on the operator.** One line each: asked at, answered at, what was asked, and
 from when to when nothing of the run was working. Only that idle part comes out.
