@@ -234,7 +234,7 @@ for (const fps of RATES) {
 }
 
 test('M3: auto-rotation turns the view at spin * SPIN_RATE when left alone, and is not "moving"', () => {
-  const settings = { ...defaults(), spin: 0.5 };
+  const settings = { ...defaults(), turn: 1, spin: 0.5 };
   const camera = createCamera();
   camera.snap(settings);
   const frames = run(camera, settings, 60, 6);
@@ -248,7 +248,7 @@ test('M3: auto-rotation turns the view at spin * SPIN_RATE when left alone, and 
 });
 
 test('M3: auto-rotation stops while the view is being changed, then comes back smoothly', () => {
-  const settings = { ...defaults(), spin: 1 };
+  const settings = { ...defaults(), turn: 1, spin: 1 };
   const camera = createCamera();
   camera.snap(settings);
   run(camera, settings, 60, 3);
@@ -308,7 +308,7 @@ test('R1 fold: the turned angle goes into the yaw; the picture does not move, a 
   const yawOf = (f) => Math.atan2(f.back[0], f.back[2]);
   const turn = (a, b) => ((yawOf(b) - yawOf(a) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
   // Stopped: the turn has run 2.5 s from yaw 3.0 (across the seam), then spin is set to 0.
-  const settings = { ...defaults(), yaw: 3.0, spin: 1 };
+  const settings = { ...defaults(), turn: 1, yaw: 3.0, spin: 1 };
   const camera = createCamera();
   camera.snap(settings);
   const shown = run(camera, settings, 60, 2.5).at(-1);
@@ -326,7 +326,7 @@ test('R1 fold: the turned angle goes into the yaw; the picture does not move, a 
   opened.snap({ ...settings });
   assert.ok(angle(opened.step(1 / 60, settings).back, shown.back) < 1e-6, 'a page opened on the folded yaw faces the same way');
   // Running: a fold mid-turn neither moves the picture nor pauses the turn.
-  const s2 = { ...defaults(), spin: 0.5 };
+  const s2 = { ...defaults(), turn: 1, spin: 0.5 };
   const c2 = createCamera();
   c2.snap(s2);
   const before = run(c2, s2, 60, 3).at(-1);
@@ -337,11 +337,24 @@ test('R1 fold: the turned angle goes into the yaw; the picture does not move, a 
 });
 
 test('M3: dt that is zero, negative, huge or not a number does no harm', () => {
-  const settings = { ...defaults(), spin: 1 };
+  const settings = { ...defaults(), turn: 1, spin: 1 };
   const camera = createCamera();
   camera.snap(settings);
   for (const dt of [0, -1, 1e9, NaN, undefined]) {
     const f = camera.step(dt, settings);
     for (const x of [...f.pos, ...f.back, f.fov]) assert.ok(Number.isFinite(x));
   }
+});
+
+test('auto-rotation is opt-in: with the turn switch off the view holds still at any speed', () => {
+  const camera = createCamera();
+  const settings = { ...defaults(), spin: 1 };
+  assert.equal(settings.turn, 0, 'off by default');
+  const v0 = camera.step(0.016, settings, { width: 1280, height: 720 });
+  let v = v0;
+  for (let i = 0; i < 300; i++) v = camera.step(0.016, settings, { width: 1280, height: 720 });
+  assert.deepEqual(v.back, v0.back, 'the view did not turn');
+  settings.turn = 1;
+  for (let i = 0; i < 300; i++) v = camera.step(0.016, settings, { width: 1280, height: 720 });
+  assert.ok(Math.abs(v.back[0] - v0.back[0]) + Math.abs(v.back[2] - v0.back[2]) > 0.05, 'switched on, it turns');
 });

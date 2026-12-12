@@ -213,7 +213,9 @@ export function createCamera() {
     else idle += dt;
     if (idle > SPIN_IDLE) hold = 1 - (1 - hold) * Math.exp(-dt / 0.6);
     else hold *= Math.exp(-dt / 0.08);
-    phase = wrapPi(phase + settings.spin * SPIN_RATE * hold * dt);
+    // Auto-rotation is opt-in: it runs only while the turn switch is on (spin is its speed).
+    const rate = settings.turn ? settings.spin : 0;
+    phase = wrapPi(phase + rate * SPIN_RATE * hold * dt);
 
     // Yaw the short way round, pitch, distance by ratio.
     const yawTarget = yaw + wrapPi(settings.yaw - yaw);

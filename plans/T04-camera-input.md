@@ -207,6 +207,8 @@ none failed. Failed repairs, by behaviour: none.
 
 `npm test`: 207 of 207 (input 26, camera 17). Gate: PASSED, 30 of 30 cases (12:03).
 
+- 2026-12-12, after the public release, at the operator's word (plan T10): `src/camera/index.js`: the camera turns at `turn ? spin : 0`; camera tests given the switch, and one test added.
+
 ## 9. Surprises and discoveries
 
 - **CDP `touchEnd` lifts the fingers it lists** (Chromium 1248, `.tmp/T04/probe-touch.mjs`):
