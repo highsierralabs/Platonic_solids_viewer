@@ -300,6 +300,8 @@ narrowed after a failure on the product. Failed repairs, by behaviour: none.
   studio compile in `save-still`).
 - Status set to `done`.
 
+- 2026-12-12, after the public release, at the operator's word (plan T10): `src/main.js`: switching auto-rotate off folds the angle reached into the yaw; `link-roundtrip` switches the turn on by its address and off by the switch; one entry-point test given `o=1`.
+
 ## 9. Surprises and discoveries
 
 - **The first picture takes 5 to 20 s, not under 1 s, and WebKit loses the context on

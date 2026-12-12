@@ -95,7 +95,7 @@ test('R1 (findings 1 and 8): a press on the picture folds the turned angle into 
   const { decode } = await import('../../../src/core/link.js');
   const { lookBasis } = await import('../../../src/core/vec.js');
   for (const release of ['pointerup on the window', 'pointercancel on the window', 'lost capture']) {
-    const { page, hook } = await load('#s=cube&r=1&y=0.5');
+    const { page, hook } = await load('#s=cube&o=1&r=1&y=0.5');
     for (let i = 1; i <= 60; i++) page.runFrame(16 * i); // about a second of turning
     const shown = hook.view().back;
     page.fire('canvas', 'pointerdown', { pointerId: 7 });

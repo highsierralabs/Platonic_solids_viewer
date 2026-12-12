@@ -291,7 +291,7 @@ store.subscribe((settings, changed, source) => {
     folded = null;
     return;
   }
-  if (changed.includes('spin') && settings.spin === 0) foldSpin();
+  if ((changed.includes('spin') && settings.spin === 0) || (changed.includes('turn') && settings.turn === 0)) foldSpin();
   scheduleAddress();
 });
 win.addEventListener('hashchange', () => {
