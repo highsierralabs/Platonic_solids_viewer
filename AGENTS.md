@@ -361,9 +361,12 @@ one.
 - Branch `main`, direct commits, by the orchestrator only, one per finished milestone or
   task. Subjects open with the owner: `T01: `, `T01 M2: ` or `RUN: `; ASCII only; 72
   characters or fewer; no AI attribution. The `commit-msg` hook enforces all of it.
-- The remote is the private repository `highsierralabs/Platonic_solids_viewer`. Only the
-  orchestrator pushes, at milestones and at the release, with the gate green over the
-  committed tree. Nothing is public.
+- The remote is `highsierralabs/Platonic_solids_viewer`, public under the MIT licence. A
+  push to `main` republishes the site (`.github/workflows/pages.yml` copies the committed
+  `docs/release/platonic-solids-viewer.html` to https://highsierralabs.github.io/Platonic_solids_viewer/
+  and rebuilds nothing). Commit and push only when the operator asks, with the gate green
+  over the committed tree; check a commit for user-home paths, host names and secrets
+  before it goes up (the `pre-push` hook scans).
 - Hooks: `.githooks/`, switched on per clone with `git config core.hooksPath .githooks`.
 - Not tracked: `node_modules/`, `dist/`, `.tmp/`, `.gcg/runs/`, `.gcg/assessments/`.
 - The rest is in `docs/GOVERNANCE.md`.

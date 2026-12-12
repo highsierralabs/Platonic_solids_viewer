@@ -22,6 +22,7 @@ belong to the run itself (RUN): only the orchestrator edits and commits them, wi
 | [T06-integration](T06-integration.md) | The entry point that wires the real modules, full screen, the still, the page address; the browser cases and the planted faults | T00 to T05 |
 | [T07-polish](T07-polish.md) | The product as a person meets it: one pass over every state at two sizes, from a list kept since the first picture | T06 |
 | [T08-release](T08-release.md) | The release file, the README, the third-party notices | T07 |
+| [T09-public-release](T09-public-release.md) | After the release, at the operator's word: the MIT licence, a showcase README with pictures, the build detail in its own document, the site on GitHub Pages | T08 |
 
 Order: `T00 -> T01, T02, T03, T04, T05 (in parallel) -> T06 -> stranger's pass -> T07 ->
 review round and repairs -> T08 -> closeout`.

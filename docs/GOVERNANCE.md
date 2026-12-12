@@ -17,8 +17,8 @@ task branches are pushed.
 | Tag scheme | `platonic-solids-viewer-design-<n>` for the approved design and each approved revision of it; `platonic-solids-viewer-vX.Y.Z` for releases. Annotated, never moved |
 | Line endings | LF-normalized (`* text=auto eol=lf`) |
 | Gate command | `npm run gate`, which includes `node scripts/plans-check.mjs --unowned`. Before the foundation task has built the gate: `node scripts/plans-check.mjs --unowned` alone |
-| Who pushes, and when | Only when the operator asks, to the private remote `highsierralabs/Platonic_solids_viewer`. (During the first build the orchestrator pushed at milestones and at the release, as the operator's brief asked) |
-| A push publishes | Treated as yes, so the tree stays fit to publish. The remote is private; nothing is public |
+| Who pushes, and when | Only when the operator asks, to `highsierralabs/Platonic_solids_viewer`. (During the first build the orchestrator pushed at milestones and at the release, as the operator's brief asked) |
+| A push publishes | Yes. The repository is public (MIT), and a push to `main` redeploys the site from the committed release file. The `pre-push` hook scans what is pushed |
 | Gate-then-amend | Off |
 | Parallel work | Shared tree. Each plan's `owns` list is its set of paths; the orchestrator holds RUN's |
 

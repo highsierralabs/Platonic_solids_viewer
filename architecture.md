@@ -80,7 +80,8 @@ Non-goals for this release:
 - No video export, no installable app, no virtual reality.
 - Not a copy of any maker's product: the patterns and the look are this build's own.
 - Glass optics are simplified (no thickness, no refraction, no dust or fingerprints).
-- No licence file, and nothing is made public: both are the operator's decisions.
+- No licence file, and nothing is made public: both are the operator's decisions. (The
+  operator made both on 2026-12-12, after the release: MIT, and public. See A10.)
 
 Gaps known now, which the closeout will repeat:
 
@@ -329,6 +330,7 @@ change it and records why in the decision log (§9).
 | A7 | Full mode. Review by Codex `gpt-6.2-astra`: one round and one confirmation, and one more repair and confirmation held for a blocker; every pass counted. Ceiling: none named | the brief, local notes |
 | A8 | Subagents run on Opus, Sonnet or Haiku, never on Fable, and no forks | the brief |
 | A9 | The evidence harness runs in observe mode: it records and blocks nothing | the brief |
+| A10 | Changed by the operator after the release, on 2026-12-12: the repository is made public under the MIT licence and the release file is served on GitHub Pages. This replaces "no licence file; nothing public" in A3 and "private" in A6; the rest of both rows stands | the operator, 2026-12-12 |
 
 ## 8. Task decomposition
 
@@ -377,6 +379,7 @@ orchestrator) owns the design files, the run log, the governance files, the plan
 | D-16 | 2026-12-12. The auto-rotation's angle is folded into the stored yaw whenever the turn is stopped, a gesture begins or the link is copied (review finding 1) | Otherwise the address holds a viewpoint the user is not looking at, against R9 |
 | D-17 | 2026-12-12. While the lamp turns by itself after any change of a setting, the address is rewritten about four times a second with the angle on the screen; on a page never touched it keeps the angle it opened with until the first change. This came with the repair of D-16 and was not intended; the confirmation round found it and it was measured on the product (3.8 to 3.9 writes a second in three engines over 36 s, no error or warning; the write is in a try/catch). Kept. Lost: writing the address only when the turn stops | The address then holds the look on the screen, which is what R9 asks; changing it would be a product change after the last review round |
 | D-18 | 2026-12-12. Two starting values of §5 were not held, and stand as measured. The first picture takes 0.9 s in the void and 1.4 to 1.5 s in the studio and in space, cold, against a target of under 1 s (it was 18 to 20 s before the renderer was restructured). Nineteen faults were planted against a figure of twelve: thirteen before the review round and one with each of the six cases it changed | The compile time left is the scenes' and the LED chunk's own code at one call site each; a further cut would be a change of the picture's code after the review. Each case changed for the review had to be seen failing, and a repair brings its case |
+| D-19 | 2026-12-12, after the release. The repository goes public under MIT with a showcase README, pictures and a site, at the operator's word (A10; plan T09). The site serves the committed release file and rebuilds nothing | The operator's decision; the file served is then the file that was gated |
 
 ## 10. Open risks
 

@@ -358,3 +358,28 @@ its receipts (110 s before the review's cases).
 - A row and a section for this build in the workspace's `CLAUDE.md`: proposed in the
   closing report, not written.
 - From here on, commits and pushes only when asked (the profile says so).
+
+## After the release
+
+The run ended with the tag. What follows was asked for by the operator afterwards and is
+done under plan T09; from here on commits and pushes are made only at their word.
+
+- 2026-12-12. The operator on the two matters of taste from polish: "Leave both."
+- 2026-12-12. The operator: "Let's prep the repo for Public release. The readme reads
+  like a install page and build log rather than a showcase of the app. Add a GitHub.io link
+  to the app. MIT license. Move the minutiae of the build to a separate document. It needs
+  some screen shots of the app and a gif of the dodechedron with the space background with
+  the how to use/navigate instructions. Have the gif feature the Synthwave, Rainbow, ice,
+  and ember palettes, 15s on each before shifting the leds to the next palette. Hide the
+  controls so the screen is clean in the gif." This changes two rows of what was agreed (no
+  licence and nothing public; a private repository): recorded as A10 and D-19 in
+  `architecture.md`.
+- While the pictures were being made, the operator: "Cut a 30s version if the file size ends
+  up being too big". The 60 s animation was 16.6 MB at its smallest useful size; the 30 s one
+  in the tree is 10.2 MB.
+- Prepared and waiting on the operator's word for each of: the commit, the push, making the
+  repository public, switching Pages on. `plans/T09-public-release.md` has the detail.
+- 2026-12-12 14:30. The operator, shown what is in the tree and what a public reader would
+  see: "go ahead with the commit and push. Make the repository public and switch GitHub
+  pages on." The gate had passed over this tree at 14:26 (35 of 35 required cases) and the
+  release file is unchanged.
