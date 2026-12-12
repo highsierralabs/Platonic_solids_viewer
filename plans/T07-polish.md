@@ -91,6 +91,14 @@ item has the still or the steps that show it.
 - (T03) The first picture: the LED chunk slows the shader compile; measure it on the
   product.
 
+- (T01 M4) Space takes 2.4 to 2.6 s to its first picture, cold, against 1.3 s for the
+  studio: the nebula's noise loop (psv_fbm3) is unrolled by the compiler; an exit that
+  depends on a uniform cut the space program's compile from 1.74 s to 1.06 s in a
+  scratch test.
+- (T06) Nothing says the viewer is starting while the first program compiles (1 to 2.5 s
+  of black under the controls).
+- (T06) The show snaps the view at each cut: watch a cut as motion, not only as stills.
+
 ## 6. Validation and acceptance
 
 - `npm run gate` passes after the changes.
