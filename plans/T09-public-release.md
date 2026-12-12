@@ -1,7 +1,7 @@
 ---
 id: T09-public-release
 title: Public release - licence, showcase README, pictures, the site
-status: in-progress
+status: done
 depends_on: [T08]
 owns: [LICENSE, docs/BUILD.md, docs/screenshots/**, .github/**, plans/T09-public-release.md]
 reads: [architecture.md, AGENTS.md, README.md, docs/RUN_LOG.md, docs/release/**]
@@ -69,7 +69,7 @@ site is opened and checked, and the profile and `AGENTS.md` say what is then tru
 - [x] 2026-12-12 M2. `LICENSE`, `docs/BUILD.md` (160 lines), `README.md` (113 lines),
   `.github/workflows/pages.yml` (the same pinned actions as the operator's
   `Synthwave_City_64k`), the licence line in the notices and in `package.json`.
-- [ ] M3. Waiting on the operator's word.
+- [x] 2026-12-12 M3. On the operator's word ("go ahead with the commit and push. Make the repository public and switch GitHub pages on."): committed as a671bc2, ef71b7b, c5d05cb and 83f1f77, tagged `platonic-solids-viewer-design-2`, pushed at 14:31; the repository made public at 14:32; Pages switched on with the workflow as its source; the workflow run by hand (run 49034860919: build and deploy succeeded). At 14:33 https://highsierralabs.github.io/Platonic_solids_viewer/ answered 200 with 104,007 bytes whose sha256 is the release file's (56fab236...46abdb); the same file answers under its own name; the animation answers from the repository.
 
 ## 9. Surprises and discoveries
 
@@ -90,4 +90,4 @@ site is opened and checked, and the profile and `AGENTS.md` say what is then tru
 
 ## 12. Outcomes and retrospective
 
-Open until M3.
+The repository is public under MIT, the README shows the viewer and links to the site, and the site serves the gated release file byte for byte. Not verified: how the README and its 10 MB animation render on github.com (only that the files answer); GitHub had not yet shown the licence in the repository's details a minute after the change. Not done, and not asked for: branch protection on `main`, and the site's address in the repository's "website" field.

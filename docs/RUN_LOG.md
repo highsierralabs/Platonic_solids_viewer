@@ -383,3 +383,7 @@ done under plan T09; from here on commits and pushes are made only at their word
   see: "go ahead with the commit and push. Make the repository public and switch GitHub
   pages on." The gate had passed over this tree at 14:26 (35 of 35 required cases) and the
   release file is unchanged.
+- 2026-12-12 14:33. Done: four commits pushed with the tag `platonic-solids-viewer-design-2`;
+  the repository is public; Pages is on (source: the workflow); the first deploy succeeded
+  and the site answers with the release file's own bytes (sha256 56fab236...46abdb, 104,007
+  bytes). Plan T09 is done. From here a push to `main` republishes the site.
