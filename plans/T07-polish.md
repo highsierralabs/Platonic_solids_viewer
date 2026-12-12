@@ -70,6 +70,27 @@ item has the still or the steps that show it.
 - (from the prototype) The tetrahedron's lattice reads as tangled: see whether a lower
   default depth or a different default view serves it better.
 
+- (T02) Studio: the stand is missing from the table's reflection.
+- (T02, T01) Studio: the table's reflection of the lamp is nearly as bright as the lamp
+  at phone size.
+- (T02) Studio: the room above the horizon is plain dark apart from the soft lights.
+- (T02) Studio: in the default view the stand's ring base is cut by the bottom edge.
+- (T02) Studio: from straight below the ring hides part of the lamp.
+- (T02) Space: the nebula shows blocky patches and soft lanes.
+- (T05) Phone: the open sheet covers the lamp's lowest part and its reflection.
+- (T05) The help card lists keyboard shortcuts on a phone too.
+- (T05) Desktop: the "controls hidden" notice overlaps the reflection slightly.
+- (T01) A small black hole at the vanishing point when the bounce limit is low.
+- (T01) A faint grey haze on the upper glass faces from the setting.
+- (T01) Strips are thinner and less white than in the first photograph.
+- (T01) Inside the icosahedron at the highest depth the corners show busy streaks.
+- (T04) The sideways slide during the passage in is visible on the tetrahedron.
+- (T03) Pulse brightens and dims the whole lamp at 0.5 Hz at the default speed: is it
+  restful?
+- (T03) Sparkle and chase are dark presets and light the studio little.
+- (T03) The first picture: the LED chunk slows the shader compile; measure it on the
+  product.
+
 ## 6. Validation and acceptance
 
 - `npm run gate` passes after the changes.
