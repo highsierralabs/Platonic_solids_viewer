@@ -1,7 +1,7 @@
 ---
 id: T06-integration
 title: Integration - the entry point, the browser cases, the planted faults
-status: in-progress
+status: done
 depends_on: [T00, T01, T02, T03, T04, T05]
 owns: [src/main.js, tests/unit/main/**, tests/browser/cases/**, plans/T06-integration.md]
 reads: [architecture.md, AGENTS.md, plans/README.md, src/**, dev/fixtures/**, scripts/**,
@@ -176,6 +176,8 @@ smoke subset shown. Each description in its module states its margins.
 | `link-garbage` | R9 | chromium, firefox | state, picture | a malformed address: every linked setting its default, no error, frames, a picture |
 | `one-file` | R10 | file, chromium, firefox, webkit | file bytes, requests, page | one inline script and nothing that loads; from disk no request but itself, no error, a picture; Chromium served: only `/` asked for |
 | `no-webgl2` | R10 | chromium, firefox | page, state | 3D disabled: the message has a box and names WebGL2, the controls are hidden, the hook ready with frames counting, no error |
+
+- 2026-12-12 09:49, closed by the orchestrator: after the renderer repair (T01 M4) the gate passes in product mode, 35 of 35 required cases in 110 s, webkit.one-file among them (receipt 20261212T174716064Z-gate-5d0566). The built file is 96,142 bytes.
 
 ## 9. Surprises and discoveries
 
