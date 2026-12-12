@@ -1,0 +1,170 @@
+// glsl: the start of every main program: the header (version, precision, the standard
+// uniforms, ScnHit) and the shared helpers; and the full-screen triangle's vertex shader.
+// Owner: T00 (plans/T00-foundation.md, M1). The contract these carry is GLSL_CONTRACT and
+// STANDARD_UNIFORMS in src/contracts.js.
+//
+// USAGE:  import { GLSL_HEADER, GLSL_COMMON, VERTEX_SOURCE, assemble } from './glsl.js';
+//   assemble(ledGlsl, sceneGlsl, hostGlsl) -> GLSL_HEADER + GLSL_COMMON + the three, in the
+//     order of architecture.md §3 "GLSL assembly".
+//
+// The helpers of GLSL_COMMON (all names start psv_):
+//   float psv_hash11(float x)          0..1, from the bits of x (good for whole numbers too)
+//   float psv_hash21(vec2 p)           0..1
+//   float psv_hash31(vec3 p)           0..1
+//   float psv_noise3(vec3 p)           smooth value noise, 0..1
+//   float psv_fbm3(vec3 p)             four octaves of psv_noise3, about 0..1
+//   vec3  psv_hue(float h)             a fully saturated colour around the hue circle
+//                                      (0 red, 1/3 green, 2/3 blue; wraps)
+//   vec3  psv_ray(vec2 fragCoord)      the unit view ray of a pixel (the formula of viewRay
+//                                      in src/core/vec.js)
+//   bool  psv_inside(vec3 p)           p is inside every face plane
+//   bool  psv_enter(vec3 ro, vec3 rd, out float t, out int f)   a ray from outside meets the
+//                                      solid: t the entry distance (> 0), f the face entered
+//   float psv_exit(vec3 p, vec3 d, out int f)   from inside: the distance to the wall
+//                                      ahead and its face
+//   void  psv_edge(vec3 p, int f, out float d, out float u, out float edge)   for a point p
+//                                      on face f: d the distance to the nearest edge of that
+//                                      face (in the face's plane), u 0..1 along that edge,
+//                                      edge its id (lo * 20 + hi). src/core/solids.js edgeU
+//                                      is the same arithmetic.
+// GLSL lives in template strings: no backtick, no closing script tag and no HTML comment
+// opener anywhere in the text.
+
+import { GLSL_CONTRACT, MAX_PLANES } from '../contracts.js';
+
+export const VERTEX_SOURCE = `#version 300 es
+void main() {
+  vec2 p = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 4.0 - 1.0;
+  gl_Position = vec4(p, 0.0, 1.0);
+}
+`;
+
+// The contract's text as comments. Quotes and anything outside printable ASCII are taken
+// out: they are outside GLSL's source character set, which WebGL 1 refused even in
+// comments (kept safe here rather than tested in every engine).
+const contractComment = GLSL_CONTRACT.trim().split('\n').map((l) => `// ${l.replace(/['"\\]|[^\x20-\x7e]/g, '')}`.trimEnd()).join('\n');
+
+export const GLSL_HEADER = `#version 300 es
+precision highp float;
+precision highp int;
+${contractComment}
+#define PSV_MAX_PLANES ${MAX_PLANES}
+const float PSV_PI = 3.14159265359;
+uniform vec2 uRes;
+uniform float uTime;
+uniform vec3 uCamPos;
+uniform mat3 uCamBasis;
+uniform float uFov;
+uniform float uPixel;
+uniform vec3 uPlaneN[PSV_MAX_PLANES];
+uniform int uPlaneCount;
+uniform float uInradius;
+uniform float uEdgeLen;
+uniform float uBottom;
+uniform vec3 uLamp;
+uniform float uFade;
+struct ScnHit { float t; vec3 n; vec3 color; float gloss; };
+`;
+
+export const GLSL_COMMON = `
+uint psv_mix32(uint x) {
+  x ^= x >> 16; x *= 0x7feb352du;
+  x ^= x >> 15; x *= 0x846ca68bu;
+  x ^= x >> 16;
+  return x;
+}
+float psv_u01(uint x) { return float(x >> 8) * (1.0 / 16777216.0); }
+float psv_hash11(float x) { return psv_u01(psv_mix32(floatBitsToUint(x + 0.0) ^ 0x9e3779b9u)); }
+float psv_hash21(vec2 p) {
+  uvec2 b = floatBitsToUint(p + 0.0);
+  return psv_u01(psv_mix32(b.x ^ psv_mix32(b.y + 0x632be5abu)));
+}
+float psv_hash31(vec3 p) {
+  uvec3 b = floatBitsToUint(p + 0.0);
+  return psv_u01(psv_mix32(b.x ^ psv_mix32(b.y ^ psv_mix32(b.z + 0x85157af5u))));
+}
+float psv_noise3(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = p - i;
+  vec3 w = f * f * (3.0 - 2.0 * f);
+  float a = mix(psv_hash31(i), psv_hash31(i + vec3(1.0, 0.0, 0.0)), w.x);
+  float b = mix(psv_hash31(i + vec3(0.0, 1.0, 0.0)), psv_hash31(i + vec3(1.0, 1.0, 0.0)), w.x);
+  float c = mix(psv_hash31(i + vec3(0.0, 0.0, 1.0)), psv_hash31(i + vec3(1.0, 0.0, 1.0)), w.x);
+  float d = mix(psv_hash31(i + vec3(0.0, 1.0, 1.0)), psv_hash31(i + vec3(1.0, 1.0, 1.0)), w.x);
+  return mix(mix(a, b, w.y), mix(c, d, w.y), w.z);
+}
+float psv_fbm3(vec3 p) {
+  float s = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 4; i++) {
+    s += a * psv_noise3(p);
+    p = p * 2.03 + vec3(17.1, 5.3, 11.7);
+    a *= 0.5;
+  }
+  return s / 0.9375;
+}
+vec3 psv_hue(float h) {
+  return clamp(abs(fract(h + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
+}
+vec3 psv_ray(vec2 fragCoord) {
+  vec2 uv = (fragCoord - 0.5 * uRes) / min(uRes.x, uRes.y) * (2.0 * tan(0.5 * uFov));
+  return normalize(uCamBasis * vec3(uv, -1.0));
+}
+bool psv_inside(vec3 p) {
+  for (int i = 0; i < PSV_MAX_PLANES; i++) {
+    if (i >= uPlaneCount) break;
+    if (dot(p, uPlaneN[i]) >= uInradius) return false;
+  }
+  return true;
+}
+bool psv_enter(vec3 ro, vec3 rd, out float t, out int f) {
+  float tin = -1e9;
+  float tout = 1e9;
+  f = 0;
+  for (int i = 0; i < PSV_MAX_PLANES; i++) {
+    if (i >= uPlaneCount) break;
+    float dn = dot(rd, uPlaneN[i]);
+    float s = uInradius - dot(ro, uPlaneN[i]);
+    if (dn < -1e-6) { float ti = s / dn; if (ti > tin) { tin = ti; f = i; } }
+    else if (dn > 1e-6) { tout = min(tout, s / dn); }
+    else if (s < 0.0) { tin = 1e9; }
+  }
+  t = tin;
+  return tin < tout && tin > 0.0;
+}
+float psv_exit(vec3 p, vec3 d, out int f) {
+  float t = 1e9;
+  f = 0;
+  for (int i = 0; i < PSV_MAX_PLANES; i++) {
+    if (i >= uPlaneCount) break;
+    float dn = dot(d, uPlaneN[i]);
+    if (dn > 1e-6) { float ti = (uInradius - dot(p, uPlaneN[i])) / dn; if (ti < t) { t = ti; f = i; } }
+  }
+  return t;
+}
+void psv_edge(vec3 p, int f, out float d, out float u, out float edge) {
+  vec3 nf = uPlaneN[f];
+  d = 1e9;
+  int jb = 0;
+  float cb = 0.0;
+  for (int j = 0; j < PSV_MAX_PLANES; j++) {
+    if (j >= uPlaneCount) break;
+    if (j == f) continue;
+    float c = dot(nf, uPlaneN[j]);
+    if (c < -0.99) continue;
+    float dj = (uInradius - dot(p, uPlaneN[j])) / sqrt(max(1.0 - c * c, 1e-6));
+    if (dj < d) { d = dj; jb = j; cb = c; }
+  }
+  int lo = min(f, jb);
+  int hi = max(f, jb);
+  vec3 e = normalize(cross(uPlaneN[lo], uPlaneN[hi]));
+  vec3 m = (uPlaneN[lo] + uPlaneN[hi]) * uInradius / (1.0 + cb);
+  u = dot(p - m, e) / uEdgeLen + 0.5;
+  edge = float(lo * 20 + hi);
+}
+`;
+
+/** The main program's fragment source, in the order of architecture.md §3. */
+export function assemble(ledGlsl, sceneGlsl, hostGlsl) {
+  return `${GLSL_HEADER}${GLSL_COMMON}\n// ---- LED chunk ----\n${ledGlsl}\n// ---- scene chunk ----\n${sceneGlsl}\n// ---- host ----\n${hostGlsl}\n`;
+}

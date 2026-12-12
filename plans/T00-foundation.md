@@ -1,7 +1,7 @@
 ---
 id: T00-foundation
 title: Foundation - contracts, core, tooling and the fixture host
-status: ready
+status: done
 depends_on: []
 owns: [package.json, package-lock.json, scripts/**, src/contracts.js, src/core/**,
        src/shell.html, dev/fixtures/**, tests/unit/core/**, tests/browser/lib/**,
@@ -221,22 +221,150 @@ look at the stills and say what is seen. No console error in any engine.
 
 Human checks: none beyond the stills.
 
+### Evidence (runs made by T00, 2026-12-12, 07:32 to 07:55 by the clock)
+
+```
+npm test                               -> tests 59, pass 59, fail 0
+npm run check:task -- T00              -> PASS files 41 / imports / bundle 14 / tests 59 passed; check:task T00-foundation: PASSED
+npm run check:task -- T03              -> T03-leds-sound owns no file on disk yet (besides its plan); PASSED (no files yet), exit 0
+node scripts/plans-check.mjs --unowned -> OK, exit 0
+npm run gate                           -> FIXTURE MODE line; PASS gate.plans 0.1 s, gate.imports 0.1 s, gate.tests 0.2 s,
+                                          gate.build 0.1 s (qualified), gate.verify 0.3 s (qualified: no browser case yet);
+                                          gate: PASSED: all 5 members passed in 0.8 s, exit 0
+GCG_RESULT=.tmp/T00/gcg-result.json npm run gate   -> result file written (5 cases, schema gcg-result/1, gate_mode fixture)
+node scripts/gate.mjs --cases .tmp/T00/cases       -> 3 browser cases pass in three engines; gate PASSED in 6.1 s
+gate with a scratch case that skips, no runner     -> FAIL gate.verify (1 skipped, not a pass outside the runner), exit 1
+the same with GCG_RUN_ID and GCG_RESULT set        -> SKIP gate.verify, skip written for webkit.needs-mic, exit 0
+node scripts/gate.mjs --entry dev/fixtures/demo.js (product mode, no case) -> FAIL gate.verify: it reported no case, exit 1
+node scripts/verify.mjs (no case, no --allow-none) -> exit 1
+verify --file .tmp/T00/demo.html --cases .tmp/T00/cases       -> PASS chromium/firefox/webkit.canvas-lit (max 248/247/247, lit share 0.606)
+verify --file .tmp/T00/demo-black.html (host writes black)    -> FAIL chromium.canvas-lit {"max":0,"litShare":0}, exit 1
+node .tmp/T00/mutate.mjs               -> 22 planted faults in T00's own source, 22 caught by the unit test meant for each
+build of a script holding the comment opener               -> build: FAILED ... HTML comment opener, exit 1
+release copy/check on a scratch copy of scripts/ (.tmp/T00/reltest) -> missing: FAILED exit 1; copy exit 0; check same exit 0;
+                                          after changing the built file: FAILED exit 1; no argument: usage, exit 2
+node .tmp/T00/allshots.mjs             -> 34 shots, 0 non-zero exits, errors=[] in every engine
+node .tmp/T00/probes.mjs               -> a scene uniform with no value: console warning "fixture host: no value for uScnExtra";
+                                          a compile error: the log and lines 193-197 numbered;
+                                          --disable-3d-apis: webgl2 false, ready true, frames 4 -> 40, fallback shown, controls hidden
+node .tmp/T00/wiring.mjs <engine>      -> chromium, firefox, webkit alike: a strip button steps the solid and the address
+                                          follows (#s=icosa&v=0&r=0); a typed hash sets the store; a drag of 80 px turns yaw
+                                          by -0.64; sound on gives state on and a varying level; H hides, double click shows;
+                                          no error, no request beyond the file
+```
+
+What the stills show (`.tmp/T00/shots/`, contact sheets `.tmp/T00/sheet-*.png`), demo with `r=0&v=0`:
+
+- Chromium 1280x720, Firefox and WebKit 640x360: the five solids from outside in strips,
+  each with its own lattice of reflections receding behind the glass, a dark frame along
+  the edges, the solid resting on the floor in its pose (tetrahedron, cube, dodecahedron
+  on a face; octahedron, icosahedron on a vertex) and mirrored in the glossy floor. From
+  inside in dots: the rows of dots on the edges and their lattice to depth, for all
+  five. The three engines' pictures agree to the eye.
+- 412x915: the cube in dots fills the width; the icosahedron from inside fills the
+  screen.
+- Faults seen, all the fixture's and none a contract problem: from inside, the dots near
+  the eye read as ovals where a dot's glow meets the two faces at a grazing angle; the
+  frame bars seen from inside look violet-grey where the LED halo lies over them; the
+  floor's glossy reflection of the violet `scn_env` light makes a soft horizon band; with
+  the eye below the floor (`x=-0.3&z=2.4` on the tetrahedron) the floor hides the lamp
+  (see Surprises).
+- Frame times read by the host (one-pixel readback after the draw, so GPU time), Chromium
+  1280x720 on the RTX 4070 SUPER: 0.3 to 1.0 ms outside, 0.7 to 1.7 ms inside (dodeca
+  inside slowest). Single readings, not a budget measurement.
+
 ## 7. Idempotence and recovery
 
 Every script is safe to run again. `dist/` and `.tmp/` are ignored and can be deleted.
 
 ## 8. Progress
 
-- [ ] M1 contracts and core
-- [ ] M2 tooling
-- [ ] M3 the fixture host
+- [x] M1 contracts and core: `src/contracts.js`, `src/core/{solids,store,link,vec,glsl,gl}.js`,
+      `src/shell.html`, seven test files in `tests/unit/core/` (59 tests, each file seen to
+      fail on a planted fault: `.tmp/T00/mutate.mjs`, 22 of 22 caught)
+- [x] M2 tooling: `scripts/build.mjs`, `scripts/check-task.mjs`, `scripts/verify.mjs`,
+      `scripts/gate.mjs`, `scripts/release.mjs`, `scripts/shot.mjs`, `scripts/lib/{cli,browser,imports,result}.mjs`,
+      `tests/browser/lib/{index,page,input,png,server}.mjs`, the `package.json` scripts
+- [x] M3 the fixture host: `dev/fixtures/{host,scene,leds,camera,audio,strip,demo}.js`
+
+Failed repairs, by behaviour: none.
 
 ## 9. Surprises and discoveries
 
+- **esbuild folds string concatenation, and `String.fromCharCode` too.** `'<!-' + '-'` and
+  `String.fromCharCode(60) + '!--'` both reach the bundle as the comment opener, and the
+  build refuses it. The neighbour's advice "write the text in two pieces" does not work
+  here. Forms that survive: the regular expression `/<!-{2}/` to test for it, and
+  `['<', '!--'].join('')` to make it `[O]`. esbuild escapes the closing script tag inside a
+  string itself (it emits `<\/script>`), so that refusal is a second guard `[O]`.
+- **The eye can go below the studio floor.** The schema's pitch range (-1.4) at the
+  default distance puts the eye under `uBottom` for any pitch below about -0.1 on the
+  tetrahedron (asin(-(1/3) / 3.4)), -0.17 on the cube, -0.24 on the dodecahedron and -0.30
+  on the octahedron and icosahedron (asin(bottom / 3.4)). With the fixture's
+  infinite floor plane the floor then hides the lamp (`.tmp/T00/shots/chromium-tetra-low.png`).
+  T02 (a finite base, or no floor drawn from below) and T04 (whether to hold the pitch
+  up in the studio) should know; it is not a contract matter `[O]`.
+- **Default auto-rotation (spin 0.25) means the picture never holds still.** A still or a
+  picture comparison uses the address `r=0&v=0` (spin 0, speed 0). `View.moving` therefore
+  does not count auto-rotation (Decision log), so `settle()` can end `[O]`.
+- **Firefox logs "WebGL context was lost" as a console warning** when a script calls
+  `loseContext()` on a scratch canvas in the page. `rendererString` (scripts/lib/browser.mjs)
+  does that on a probe page of its own; `shot.mjs` reads the page's own renderer string
+  from the hook instead `[O]`.
+- **`gl.getActiveUniform` names an array `uPlaneN[0]`**; `setUniforms` strips the `[0]`, so
+  values are given by the plain name `[O]`.
+- **The gate's qualifications may not contain a path**: the result writer refuses text
+  shaped like one (`a/b/`), so a qualification names things in words `[O]`.
+- **What a later task should copy from**: `dev/fixtures/demo.js` (store from the hash,
+  the address written 250 ms after a change by `replaceState`, `hashchange` with source
+  'link', the frame loop with dt capped at 0.1 s, the hook, the fallback). Each fixture's
+  header says what it stands in for.
+
 ## 10. Decision log
+
+| Id | Decision | Why |
+|---|---|---|
+| T00-D1 | `SCHEMA` entries also carry `name` (the control's label); `PATTERNS` marks `spectrum` with `sound: true` | The UI builds the panel from the schema (T05's plan) |
+| T00-D2 | `contracts.js` exports `HOOK` ('__psv'), `IDS` (canvas, ui, fallback), `CONTEXT_ATTRIBUTES` (preserveDrawingBuffer true, no alpha, no antialias), `MAX_PLANES` (20), `EDGE_ID_STRIDE` (20), `STANDARD_UNIFORMS` (name, type), `GLSL_CONTRACT` (the chunk contract as text), `defaults()` and `normalizeValue(key, value)` | One source for what the cases, the host and the renderer must agree on; the header test ties `GLSL_HEADER` to `STANDARD_UNIFORMS` |
+| T00-D3 | `standardUniforms(settings, view, frame, target, lamp)`: a fifth argument, the LED chunk's `lamp()`; `uLamp` = lamp times `settings.bright` | The plan's signature had no way to the lamp's colour, which `uLamp` needs |
+| T00-D4 | `setUniforms` returns the names of active uniforms that had no value; it also sets bool, samplers (as an int unit), ivec2/3/4 and mat4; `activeUniforms` and `numberedSource` are exported | The fixture host names a chunk's missing value in a console warning; the renderer needs samplers for bloom |
+| T00-D5 | `GLSL_COMMON` adds `psv_ray`, `psv_inside`, `psv_enter`, `psv_exit` and `psv_edge` (and the private `psv_mix32`, `psv_u01`); `GLSL_HEADER` adds `PSV_MAX_PLANES` and `PSV_PI` and carries `GLSL_CONTRACT` as comments; `assemble(led, scene, host)` builds the program | The view ray and the edge distance must be the same arithmetic in every program and in JavaScript (`viewRay`, `edgeU`); scenes need the solid's tests to keep a stand out of it |
+| T00-D6 | Hashes are an integer mix of the float's bits, not `sin`-based | Stable across GPUs and exact for whole numbers (edge ids) |
+| T00-D7 | Edge id is `lo * 20 + hi` of the two face indices (lo < hi) in `solidData(id).normals` order; `u` runs along `normalize(cross(N[lo], N[hi]))`; `solidData` adds `edgeFaces` and `edgeIds`, and `solids.js` adds `edgeU` and `isInside` | The prototype's scheme, stated and mirrored in JavaScript so a check can find an LED |
+| T00-D8 | `lookBasis(yaw, pitch)`: back = (cos p sin y, sin p, cos p cos y); yaw 0 looks along -z; positive yaw moves the eye toward +x; positive pitch raises it | The view's sign conventions, fixed once |
+| T00-D9 | `View.moving` is true while easing toward the settings or carrying momentum; auto-rotation alone is not moving | With spin on by default nothing would ever settle; T04's plan said "anything in motion" |
+| T00-D10 | The test hook: `ready` is true once setup is done and the first frame has run, with or without WebGL2; `frames` keeps counting without WebGL2 | A no-WebGL2 case must be able to open the page with the same helper |
+| T00-D11 | `decode` returns every key the address holds (the default for one absent or bad), never `sound` or `sens`; a number that is not finite is bad (default), a finite one out of range is clamped; a leading `#` or `?` is accepted; the last of a repeated key wins | Opening an address restores the whole look (R9); "a bad value falls back to the default" |
+| T00-D12 | `encode` drops trailing zeros (`z=4`, not `z=4.000`); numbers survive a round trip to 0.0005 | Shorter links; a case compares with that margin |
+| T00-D13 | The store delivers each change with a snapshot of the settings as of that change; a `set` made inside a subscriber is queued after the current round, never nested; the default source is 'main' | Subscribers never see a later state than the change they are told of |
+| T00-D14 | `src/shell.html` has only the script marker; the controls' styles are created by `src/ui` at run time | T05 owns all the controls' markup and CSS |
+| T00-D15 | The gate has five members (plans, imports, tests, build, verify). Fixture mode while `src/main.js` is missing: it builds the demo into `.tmp/gate-fixture/`, verify runs with `--allow-none`, both passes carry a qualification, and the environment records `gate_mode: fixture`. With `src/main.js` present, no case is a failure | The plan asks the gate to pass on the tree as it stands; the qualifications keep that pass from reading as evidence about the product |
+| T00-D16 | `verify.mjs` gains `--report <json>` (the gate uses it instead of passing GCG_RESULT down) and `--allow-none`; a case file starting with `_` is a helper; `ctx.launch(args, options)` takes `firefoxUserPrefs` | The gate keeps the runner's variables to itself; the sound cases need Firefox prefs |
+| T00-D17 | `Renderer.still` rejects when `ok` is false | A promise must settle |
+| T00-D18 | The fixture host's depth reading: reflectance 0.55 + 0.4 d, bounces round(2 + 46 d^2) (25 at the default) | A stand-in only; T01 decides the real mapping |
+| T00-D19 | The `imports.test.mjs` unit test checks the rules on `src/contracts.js` and `src/core` only; the whole tree is the gate's `gate.imports` | A sibling's half-written file must not fail T00's check:task |
 
 ## 11. Contract change requests
 
 Requests from other plans are entered here by the orchestrator, with their state.
 
 ## 12. Outcomes and retrospective
+
+Done 2026-12-12. The contracts, the shared core, the tooling and the fixture host exist and
+were run as §6 asks; the evidence is under §6. What the contract gained against §4 is the
+Decision log (T00-D1 to D17); nothing in §4 was removed or weakened, and nothing under
+"What is agreed" was touched.
+
+Not verified:
+
+- `npm run release:copy` and `release:check` were run only on a scratch copy of
+  `scripts/` (`.tmp/T00/reltest/`), because `dist/` and `docs/release/` are not T00's.
+- `catchDownload`, `touch`, `pinch`, `wheel` and `serveFile` were not driven against a page
+  (no case uses them yet; `drag` was, in `.tmp/T00/wiring.mjs`). `readPng` was not run
+  on a real PNG.
+- The gate under the real evidence runner (`.gcg/contract.json` does not exist yet); its
+  runner path was tried by setting GCG_RUN_ID and GCG_RESULT by hand.
+- The fixture host's context-loss path (it clears its programs on restore) was not
+  exercised. The fixture audio's states other than 'on' were not driven.
+- The fixture is not a look: bloom, tone and LED shapes are T01's; the floor is a
+  stand-in.
