@@ -1,7 +1,7 @@
 ---
 id: T07-polish
 title: Polish - the product as a person meets it
-status: draft
+status: ready
 depends_on: [T06]
 owns: [plans/T07-polish.md]
 reads: [architecture.md, AGENTS.md, plans/README.md, src/**, tests/**, scripts/**]
@@ -98,6 +98,36 @@ item has the still or the steps that show it.
 - (T06) Nothing says the viewer is starting while the first program compiles (1 to 2.5 s
   of black under the controls).
 - (T06) The show snaps the view at each cut: watch a cut as motion, not only as stills.
+
+From the stranger's pass (2026-12-12, 35 minutes in three engines at 1280x720, 412x915
+and 915x412; its stills are in the orchestrator's scratch outside the build) and the
+orchestrator's own stills of the built product (`.tmp/RUN/insp/`):
+
+- The weakest state, by the stranger: the black void with Aurora, Chase or Sparkle in
+  discrete dots on the icosahedron: a dim, murky shape with sparse dots.
+- Phone, upright, dark studio: a large blurry flat pink or cyan disc fills the empty
+  upper half and the lamp is small beneath it.
+- Dark studio from below (drag the picture up twice on the tetrahedron or the cube): the
+  floor vanishes, the stand's dark ring sits over the lamp's underside, and a diagonal
+  blue beam crosses the lower right. It recovers, but it looks unfinished.
+- At 1280x720 and at 915x412 the stand's base is cut by the bottom edge, and the
+  "controls hidden" notice lies over the stand (`.tmp/RUN/insp/cube-dots-studio.png`).
+  At 915x412 the panel is open by default over the right third.
+- After the "controls hidden" notice has faded (about 6 s) nothing says how to get the
+  controls back, and a single click or tap does nothing. Show the notice again on a
+  single click or tap of the picture while the controls are hidden.
+- The passage inside takes 0.9 s (measured on the product: 145 frames in motion, the
+  largest step 0.047 units a frame) and a newcomer read it as a hard cut. See whether a
+  slower passage reads better.
+- The panel is 1149 px of content in a 656 px window: sound mode, the auto show, Save
+  PNG and Copy link are reached only by scrolling, and nothing shows that it scrolls.
+- The section headings (LAMP, LEDS, VIEW, SOUND, AUTO SHOW, KEEP IT) and the text under
+  each switch are small and dim.
+- "Solid glow" flattens the lattice into one purple wash; the White palette at 200%
+  brightness is blown out.
+- Nothing on the screen says what the page is: the name is only in the tab title.
+- The tetrahedron's stand legs look thin beside the other stands.
+- The dark studio is very dark around the lamp: two soft lights and little else.
 
 ## 6. Validation and acceptance
 
