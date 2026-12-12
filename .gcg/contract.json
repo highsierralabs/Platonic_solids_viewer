@@ -1,30 +1,84 @@
 {
   "schema": "gcg-contract/1",
-  "requirements": { "source": "architecture.md" },
+  "requirements": {
+    "source": "architecture.md"
+  },
   "inputs": {
     "code": {
-      "include": ["src/**", "scripts/**", "tests/**", "dev/fixtures/**", "package.json", "package-lock.json"],
-      "exclude": ["scripts/gcg-evidence.mjs"]
+      "include": [
+        "src/**",
+        "scripts/**",
+        "tests/**",
+        "dev/fixtures/**",
+        "package.json",
+        "package-lock.json"
+      ],
+      "exclude": [
+        "scripts/gcg-evidence.mjs"
+      ]
     }
   },
   "checks": {
     "gate": {
       "adapter": "result",
-      "run": ["node", "scripts/gate.mjs"],
+      "run": [
+        "node",
+        "scripts/gate.mjs"
+      ],
       "timeout_s": 900,
-      "inputs": ["code"],
+      "inputs": [
+        "code"
+      ],
       "subject": "source",
       "artifact": "dist/platonic-solids-viewer.html",
       "builds_artifact": true,
       "policy": {
-        "required_cases": ["gate.plans", "gate.imports", "gate.tests", "gate.build", "gate.verify"]
+        "required_cases": [
+          "gate.plans",
+          "gate.imports",
+          "gate.tests",
+          "gate.build",
+          "gate.verify",
+          "chromium.solids-draw",
+          "chromium.mirror-depth",
+          "firefox.solids-draw",
+          "webkit.solids-draw",
+          "chromium.led-style",
+          "chromium.patterns-animate",
+          "chromium.led-controls",
+          "chromium.sound-follows",
+          "firefox.sound-follows",
+          "chromium.sound-unavailable",
+          "webkit.sound-unavailable",
+          "chromium.scenes-differ",
+          "chromium.drag-turns",
+          "chromium.zoom-inside",
+          "chromium.gesture-hygiene",
+          "chromium.fullscreen",
+          "chromium.hide-controls",
+          "webkit.hide-controls",
+          "chromium.auto-show",
+          "chromium.save-still",
+          "firefox.save-still",
+          "chromium.link-roundtrip",
+          "chromium.link-garbage",
+          "firefox.link-garbage",
+          "file.one-file",
+          "chromium.one-file",
+          "firefox.one-file",
+          "webkit.one-file",
+          "chromium.no-webgl2",
+          "firefox.no-webgl2"
+        ]
       }
     },
     "release-file": {
       "adapter": "artifact",
       "subject": "artifact",
       "artifact": "docs/release/platonic-solids-viewer.html",
-      "policy": { "same_as": "dist/platonic-solids-viewer.html" }
+      "policy": {
+        "same_as": "dist/platonic-solids-viewer.html"
+      }
     }
   },
   "obligations": {
@@ -33,7 +87,11 @@
       "owner": "orchestrator",
       "evidence": "check",
       "check": "gate",
-      "cases": ["gate.plans", "gate.imports", "gate.tests"],
+      "cases": [
+        "gate.plans",
+        "gate.imports",
+        "gate.tests"
+      ],
       "subject": "source"
     },
     "gate-product": {
@@ -41,9 +99,185 @@
       "owner": "orchestrator",
       "evidence": "check",
       "check": "gate",
-      "cases": ["gate.build", "gate.verify"],
+      "cases": [
+        "gate.build",
+        "gate.verify"
+      ],
       "subject": "artifact",
-      "artifact": "dist/platonic-solids-viewer.html"
+      "artifact": "dist/platonic-solids-viewer.html",
+      "environment": {
+        "gate_mode": "product"
+      }
+    },
+    "r1-cases": {
+      "requirement": "R1",
+      "owner": "operator",
+      "evidence": "check",
+      "check": "gate",
+      "cases": [
+        "chromium.solids-draw",
+        "chromium.mirror-depth",
+        "firefox.solids-draw",
+        "webkit.solids-draw"
+      ],
+      "subject": "artifact",
+      "artifact": "dist/platonic-solids-viewer.html",
+      "environment": {
+        "gate_mode": "product",
+        "renderer_class": "hardware"
+      }
+    },
+    "r2-cases": {
+      "requirement": "R2",
+      "owner": "operator",
+      "evidence": "check",
+      "check": "gate",
+      "cases": [
+        "chromium.led-style",
+        "chromium.patterns-animate",
+        "chromium.led-controls"
+      ],
+      "subject": "artifact",
+      "artifact": "dist/platonic-solids-viewer.html",
+      "environment": {
+        "gate_mode": "product",
+        "renderer_class": "hardware"
+      }
+    },
+    "r3-cases": {
+      "requirement": "R3",
+      "owner": "operator",
+      "evidence": "check",
+      "check": "gate",
+      "cases": [
+        "chromium.sound-follows",
+        "firefox.sound-follows",
+        "chromium.sound-unavailable",
+        "webkit.sound-unavailable"
+      ],
+      "subject": "artifact",
+      "artifact": "dist/platonic-solids-viewer.html",
+      "environment": {
+        "gate_mode": "product",
+        "renderer_class": "hardware"
+      }
+    },
+    "r4-cases": {
+      "requirement": "R4",
+      "owner": "operator",
+      "evidence": "check",
+      "check": "gate",
+      "cases": [
+        "chromium.scenes-differ"
+      ],
+      "subject": "artifact",
+      "artifact": "dist/platonic-solids-viewer.html",
+      "environment": {
+        "gate_mode": "product",
+        "renderer_class": "hardware"
+      }
+    },
+    "r5-cases": {
+      "requirement": "R5",
+      "owner": "operator",
+      "evidence": "check",
+      "check": "gate",
+      "cases": [
+        "chromium.drag-turns",
+        "chromium.zoom-inside",
+        "chromium.gesture-hygiene"
+      ],
+      "subject": "artifact",
+      "artifact": "dist/platonic-solids-viewer.html",
+      "environment": {
+        "gate_mode": "product",
+        "renderer_class": "hardware"
+      }
+    },
+    "r6-cases": {
+      "requirement": "R6",
+      "owner": "operator",
+      "evidence": "check",
+      "check": "gate",
+      "cases": [
+        "chromium.fullscreen",
+        "chromium.hide-controls",
+        "webkit.hide-controls"
+      ],
+      "subject": "artifact",
+      "artifact": "dist/platonic-solids-viewer.html",
+      "environment": {
+        "gate_mode": "product",
+        "renderer_class": "hardware"
+      }
+    },
+    "r7-cases": {
+      "requirement": "R7",
+      "owner": "operator",
+      "evidence": "check",
+      "check": "gate",
+      "cases": [
+        "chromium.auto-show"
+      ],
+      "subject": "artifact",
+      "artifact": "dist/platonic-solids-viewer.html",
+      "environment": {
+        "gate_mode": "product",
+        "renderer_class": "hardware"
+      }
+    },
+    "r8-cases": {
+      "requirement": "R8",
+      "owner": "operator",
+      "evidence": "check",
+      "check": "gate",
+      "cases": [
+        "chromium.save-still",
+        "firefox.save-still"
+      ],
+      "subject": "artifact",
+      "artifact": "dist/platonic-solids-viewer.html",
+      "environment": {
+        "gate_mode": "product",
+        "renderer_class": "hardware"
+      }
+    },
+    "r9-cases": {
+      "requirement": "R9",
+      "owner": "operator",
+      "evidence": "check",
+      "check": "gate",
+      "cases": [
+        "chromium.link-roundtrip",
+        "chromium.link-garbage",
+        "firefox.link-garbage"
+      ],
+      "subject": "artifact",
+      "artifact": "dist/platonic-solids-viewer.html",
+      "environment": {
+        "gate_mode": "product",
+        "renderer_class": "hardware"
+      }
+    },
+    "r10-cases": {
+      "requirement": "R10",
+      "owner": "operator",
+      "evidence": "check",
+      "check": "gate",
+      "cases": [
+        "file.one-file",
+        "chromium.one-file",
+        "firefox.one-file",
+        "webkit.one-file",
+        "chromium.no-webgl2",
+        "firefox.no-webgl2"
+      ],
+      "subject": "artifact",
+      "artifact": "dist/platonic-solids-viewer.html",
+      "environment": {
+        "gate_mode": "product",
+        "renderer_class": "hardware"
+      }
     },
     "release-file-is-the-build": {
       "requirement": "R10",
@@ -62,6 +296,22 @@
     }
   },
   "boundaries": {
-    "release": { "requires": ["gate-source", "gate-product", "release-file-is-the-build"] }
+    "release": {
+      "requires": [
+        "gate-source",
+        "gate-product",
+        "r1-cases",
+        "r2-cases",
+        "r3-cases",
+        "r4-cases",
+        "r5-cases",
+        "r6-cases",
+        "r7-cases",
+        "r8-cases",
+        "r9-cases",
+        "r10-cases",
+        "release-file-is-the-build"
+      ]
+    }
   }
 }
