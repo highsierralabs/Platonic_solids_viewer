@@ -94,8 +94,9 @@ The name was not changed: Platonic Solids Viewer, folder `Platonic_solids_viewer
 
 | Design | Tag | Approved | The operator's words |
 |---|---|---|---|
+| 1 | `platonic-solids-viewer-design-1` | 2026-12-12 07:31 | "Approve and build" |
 
-Changes the operator asked for before approving, if any.
+Changes the operator asked for before approving: none.
 
 ## Clock
 
@@ -112,11 +113,13 @@ limit.
 - 07:28, design 1 on disk: `architecture.md`, `AGENTS.md`, nine plans; `plans-check
   --unowned` passes; put to the operator. About 19 active minutes. Weekly meter not
   re-read
+- 07:31, design 1 approved; private remote created and the design pushed
 
 **Waits on the operator.** One line each: asked at, answered at, what was asked, and
 from when to when nothing of the run was working. Only that idle part comes out.
 
 - Asked 07:09, answered 07:11: the opening questions. Idle about 2 minutes.
+- Asked 07:29, answered 07:31: the design approval. Nothing of the run was working meanwhile.
 
 ## Design changes
 

@@ -6,7 +6,7 @@ one-way mirror glass, so the LEDs are seen reflected again and again into what l
 great depth. The mirrors are traced per pixel in a WebGL2 fragment shader. No library at
 run time.
 
-Status: design 1, put to the operator for approval, not yet approved.
+Status: approved by the operator, 2026-12-12, tag `platonic-solids-viewer-design-1`.
 
 Evidence tags: `[O]` observed in this build on this machine; `[N]` observed in
 `Synthwave_Fractal_Viewer_E` or `Synthwave_Hologram_Viewer` on this machine at the same
@@ -313,7 +313,7 @@ something of the right kind is drawn and changes; the look rests on the inspecti
 
 ## 7. What is agreed
 
-Proposed to the operator; not yet approved. The rows below change only with the
+Approved by the operator on 2026-12-12 (tag `platonic-solids-viewer-design-1`). The rows below change only with the
 operator's approval. Everything else in this file is a starting value: the build may
 change it and records why in the decision log (§9).
 
