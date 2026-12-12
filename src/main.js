@@ -18,9 +18,12 @@
 //     an eased view would be seen travelling after the fade returns);
 //   - actions: full screen on the page's root element, the PNG still, the link to the
 //     clipboard (with a field to copy it from where the clipboard is refused), sound mode;
-//   - the auto show is poked by any use of the picture (the input's onActivity) and by a
+//   - the auto show is poked by any use of the picture (the input's onActivity), by a
 //     press inside the controls, except on the controls that set up the show itself
-//     (Hide, the show switch, its period);
+//     (Hide, the show switch, its period), and by a key the page acts on, except the
+//     show's own switch;
+//   - the auto-rotation's angle is folded into the stored yaw (D-16) when spin is set to
+//     0, on a press on the picture and whenever the address is written;
 //   - a double tap or double click on the picture brings hidden controls back;
 //   - a quiet "starting" line while the first program compiles (the first frame only lets
 //     it paint; the second draws and removes it);
@@ -38,6 +41,7 @@ import { createRenderer } from './render/index.js';
 import { scenes } from './scenes/index.js';
 import { createShow } from './show/index.js';
 import { createUI } from './ui/index.js';
+import { keyAction as shortcutFor } from './ui/keys.js';
 
 /** The longest frame step, in seconds (a hidden tab, a long hitch). */
 const MAX_DT = 0.1;
@@ -104,12 +108,28 @@ function saveStill() {
   }, (e) => ui.notice(`The picture could not be saved: ${e && e.message ? e.message : 'unknown error'}`));
 }
 
+// ---- the auto-rotation's angle, folded into the yaw (D-16) ----
+// The camera turns by a phase of its own; the store's yaw, and so the address, lack it until
+// it is folded in. Folding never moves the picture. It is done when the turn is stopped
+// (spin set to 0), when a press on the picture begins, and whenever the address is written
+// (the copy button writes it first). The fold made by writeAddress is not itself a change
+// that asks for another write (`folded`), or a turning lamp would rewrite the address
+// four times a second for ever.
+let folded = null;
+function foldSpin() {
+  const y = camera.fold(store.get());
+  if (y === null) return null;
+  store.set({ yaw: y }, 'main');
+  return y;
+}
+
 // ---- the address ----
 function addressFor(settings) {
   const text = encode(settings);
   return text ? `#${text}` : '';
 }
 function writeAddress() {
+  folded = foldSpin();
   const want = addressFor(store.get());
   if (want === location.hash || (want === '' && location.hash === '')) return;
   try {
@@ -178,14 +198,19 @@ function sound(on) {
   store.set({ sound: 1 }, 'ui');
   ui.setMic('asking');
   audio.start().then((state) => {
+    // A request superseded by a later off and on resolves 'off': the later one decides.
+    if (state === 'off') return;
     if (store.get().sound !== 1) {
-      // switched off while asking
+      // Switched off while asking. The audio is on only while the sound setting is 1:
+      // whatever this request opened is stopped.
+      if (state === 'on') audio.stop();
       ui.setMic(audio.state());
       return;
     }
     ui.setMic(state);
     if (state !== 'on') store.set({ sound: 0 }, 'main');
   }, () => {
+    if (store.get().sound !== 1) return;
     ui.setMic('error');
     store.set({ sound: 0 }, 'main');
   });
@@ -209,6 +234,17 @@ if (renderer.ok) {
     if (t && t.closest && t.closest(NOT_USE)) return;
     show.poke();
   });
+  // A key the page acts on is use too. The controls (on the document) and the input (on the
+  // window, registered just above) each prevent the keys they act on, and this listener runs
+  // after both: a key not prevented is one the page ignores (Ctrl, Alt or Meta held, typed
+  // into a field, not bound). The key that switches the show itself is not use: a poke then
+  // would pause the show it just started.
+  win.addEventListener('keydown', (e) => {
+    if (!e.defaultPrevented) return;
+    const a = shortcutFor(e, store.get());
+    if (a && a.set && 'show' in a.set) return;
+    show.poke();
+  });
   const onFs = () => ui.setFullscreen(Boolean(fsElement()));
   doc.addEventListener('fullscreenchange', onFs);
   doc.addEventListener('webkitfullscreenchange', onFs);
@@ -216,6 +252,16 @@ if (renderer.ok) {
   fallback.hidden = false;
   root.hidden = true;
 }
+
+// The invariant, whoever turns the setting off: the audio is on only while sound is 1.
+// (A state that reports a failure, such as 'denied', is left for the controls to show.)
+store.subscribe((settings, changed) => {
+  if (!changed.includes('sound') || settings.sound !== 0) return;
+  const state = audio.state();
+  if (state !== 'on' && state !== 'asking') return;
+  audio.stop();
+  ui.setMic(audio.state());
+});
 
 // ---- the address, both ways ----
 let pointersDown = 0;
@@ -227,15 +273,25 @@ function scheduleAddress() {
     else writeAddress();
   }, LINK_DELAY_MS);
 }
-canvas.addEventListener('pointerdown', () => { pointersDown++; }, true);
-const lift = () => { pointersDown = Math.max(0, pointersDown - 1); };
-canvas.addEventListener('pointerup', lift, true);
-canvas.addEventListener('pointercancel', lift, true);
-win.addEventListener('blur', () => { pointersDown = 0; });
+// The pointers down on the picture, by id: a release anywhere in the window (captured or
+// not) or a lost capture lifts one, so the count can neither stick up nor go below zero.
+const down = new Set();
+canvas.addEventListener('pointerdown', (e) => { down.add(e.pointerId); pointersDown = down.size; foldSpin(); }, true);
+const lift = (e) => { down.delete(e.pointerId); pointersDown = down.size; };
+win.addEventListener('pointerup', lift, true);
+win.addEventListener('pointercancel', lift, true);
+canvas.addEventListener('lostpointercapture', lift, true);
+win.addEventListener('blur', () => { down.clear(); pointersDown = 0; });
 
 store.subscribe((settings, changed, source) => {
   if (source === 'show' && changed.some((k) => VIEW_KEYS.includes(k))) camera.snap(settings);
   if (source === 'link') return;
+  if (source === 'main' && folded !== null && changed.length === 1 && changed[0] === 'yaw' && settings.yaw === folded) {
+    // writeAddress's own fold: the address it is writing already holds it
+    folded = null;
+    return;
+  }
+  if (changed.includes('spin') && settings.spin === 0) foldSpin();
   scheduleAddress();
 });
 win.addEventListener('hashchange', () => {
@@ -286,12 +342,26 @@ if (renderer.ok) {
 }
 let painted = !starting;
 
+// A frame that throws (a context lost during a compile, say) does not end the loop: the next
+// frame is asked for whatever the frame did, and one console error is logged for a run of
+// failing frames, not one a frame.
+let failing = false;
 function tick(now) {
   raf = 0;
+  try {
+    frameBody(now);
+    failing = false;
+  } catch (e) {
+    if (!failing) console.error(`viewer: a frame failed; the next is tried: ${e && e.message ? e.message : e}`);
+    failing = true;
+  }
+  if (!doc.hidden && !raf) raf = requestAnimationFrame(tick);
+}
+
+function frameBody(now) {
   if (!painted) {
     painted = true;
     prev = now;
-    raf = requestAnimationFrame(tick);
     return;
   }
   const dt = Math.min(MAX_DT, Math.max(0, (now - prev) / 1000));
@@ -322,7 +392,6 @@ function tick(now) {
   }
   hook.frames++;
   hook.ready = true;
-  if (!doc.hidden) raf = requestAnimationFrame(tick);
 }
 
 doc.addEventListener('visibilitychange', () => {

@@ -184,6 +184,68 @@ smoke subset shown. Each description in its module states its margins.
 
 - 2026-12-12 11:08 to 11:15, `solids-draw` narrowed (D9); only `tests/browser/cases/solids-draw.case.mjs` and this plan were written. The outside half now counts cells more than 10% of the canvas's shorter side outside the outline (72 px at 1280x720, 36 at 640x360) with a luma over 40 (was: 40 px, luma over 6), at most 3%; the inside half and the pairwise comparison are as they were; the description states all of it. Glow measured first with a scratch case (`.tmp/T06/cases/glow.case.mjs`), results in D9. Real build (`npm run build`, 100,468 bytes, then `node scripts/verify.mjs --only solids-draw`): PASS in all three engines. Chromium: inside 1 for every solid, outside 0, largest outside luma 1.1, 0.6, 1.7, 2.0, 2.7 (room under 40: 14.8x at the worst); Firefox and WebKit (same numbers): inside 1, outside 0, largest 3.1, 4.2, 6.1, 7.6, 11.5 (room 3.5x at the worst); minimum pairwise share 0.225 (Chromium), 0.285 (Firefox, WebKit) against 0.05. Planted fault: the row for the R1 camera uniform in §6; at 0.5 FAIL on both halves (inside 0.575 to 0.841 against 0.85, outside 0.030 to 0.056 against 0.03). `npm run gate` at 11:11 to 11:13: PASSED, all 5 members in 111.4 s, 30 of 30 cases. Failed repairs: none. Status set to `done`.
 
+### Review round 1 repairs (2026-12-12, 11:46 to 12:07 by the clock)
+
+Findings 1, 4, 6, 8 and 11 of the outside review, entry point side, in `src/main.js`.
+First repairs; none failed. Failed repairs, by behaviour: none. The browser cases are not
+touched (the second agent's); status stays `in-progress`.
+
+- **Finding 1 (D-16).** `foldSpin()` asks the camera to fold the auto-rotation's angle
+  (T04's `fold`) and writes the yaw it returns with source `'main'`. It runs when spin is
+  set to 0 (in the store subscriber, not for a `'link'` change, after the show's snap),
+  on a press on the picture (the canvas's capture `pointerdown`), and at the top of
+  `writeAddress()` (which `copyLink` calls first), so whatever is written holds the angle
+  on the screen. The fold made by `writeAddress` is marked (`folded`) and does not ask for
+  another write, so a turning lamp does not rewrite the address every 250 ms. Proof on the
+  built product (`.tmp/R1/link-spin.mjs`, Chromium on the GPU, `v=0&e=void`, auto-rotate
+  on for 2 s, Auto-rotate set to 0 through `#psv-c-spin`, the address read and opened in
+  a second page, canvases compared at 48 columns): before the repair the address was
+  `#v=0&e=void&r=0` (no yaw), the second page's gaze 0.2654 rad from the first's, 26.1%
+  of cells over 8 of 255 (largest 135.4); after it `#v=0&e=void&y=0.874&r=0`, 0.0000 rad,
+  0.0% of cells (largest 0.1).
+- **Finding 8.** Pointers down on the picture are a set of ids: added on the canvas's
+  `pointerdown`, removed on `pointerup` or `pointercancel` anywhere in the window (capture
+  phase) and on the canvas's `lostpointercapture`, cleared on blur; the count is its size,
+  never below zero.
+- **Unit tests** (`tests/unit/main/main.test.mjs`, the stand-in page without WebGL2):
+  `R1 (findings 1 and 8): a press on the picture folds the turned angle into the address,
+  written once the pointer is released anywhere` (for a release on the window, a cancel
+  on the window and a lost capture; the address's gaze within 2e-3 of the picture's).
+  On the old code: `the press folded nothing (yaw 0.5)`; on the new code with only the
+  old canvas-only release listeners: `pointerup on the window: the address was not
+  written after the release`. `R1 (finding 11): a frame that throws does not end the
+  loop, and a run of failures logs one error` (old code: `Error: planted` out of the
+  loop, no next frame).
+- **Finding 6.** `sound(on)`: a start that resolves `'off'` (superseded, T03) does
+  nothing; if a start resolves `'on'` while the setting is 0 it stops the audio; a
+  rejection while the setting is 0 does nothing. A store subscriber holds the invariant
+  whoever turns the setting off: sound set to 0 while the audio is `on` or `asking` stops
+  it (a failure state such as `denied` is left for the controls to show). Built product,
+  Chromium with the fake devices and `getUserMedia` held (first request 1.5 s and second
+  0.2 s, and the other way), M pressed on, off, on (`.tmp/R1/keys-mic.mjs`): before, with
+  the second request slower, the switch read 0 with the audio `on` and a track `live`;
+  after, both orders end with the switch 1, the audio `on`, the mic status `on`, one live
+  stream, the superseded stream `ended`.
+- **Finding 4.** A window `keydown` listener registered after the input's (the controls
+  listen on the document, earlier in the event's path): a key prevented by the controls
+  or the input is use and pokes the show, except the show's own switch (the UI's
+  `keyAction` for that key sets `show`); a key nobody prevented (Ctrl, Alt or Meta held,
+  typed into a field, not bound) is ignored. Built product (`.tmp/R1/keys-mic.mjs`,
+  `a=1&t=5&r=0&v=0&e=void`): `?` pressed with the show on, help open; before, the look
+  changed under the card within 7 s (`dodeca/rainbow/neon` to `icosa/aurora/gold`); after,
+  unchanged for 7 s. With the show off, A pressed: the show still changed the look within
+  7 s, before and after.
+- **Finding 11.** `tick` runs the frame in `frameBody` inside try/catch and always asks
+  for the next frame while the page is visible; one console error for a run of failing
+  frames, logged again only after a frame that succeeded.
+- Checks: `npm test` 207 of 207 (main 7); `npm run build` 104,007 bytes; cold first
+  picture studio 1.40 s, space 1.63 s and on a second run 1.49 s, void 0.87 s (the before
+  build in the same session 1.40, 1.49, 0.88); `node scripts/verify.mjs --engine webkit
+  --only one-file` PASS; `npm run gate` (12:01 to 12:03) PASSED, all 5 members in
+  113.7 s, 30 of 30 cases.
+- Not shown in a browser: finding 8 (unit test only), finding 11 with a real context lost
+  during a compile, finding 9 after a real flick (T04's unit test only).
+
 ## 9. Surprises and discoveries
 
 - **The first picture takes 5 to 20 s, not under 1 s, and WebKit loses the context on
@@ -275,6 +337,19 @@ smoke subset shown. Each description in its module states its margins.
   the fault table in §6. The allowed share could be cut, but it buys nothing at 0.25 (<= 0.003) so it was
   left. Three runs of the case on the built product (Chromium, Firefox, WebKit) pass;
   the numbers are in the Progress entry.
+- **D10 The address is written with the angle folded in, at the moment it is written**
+  (review round 1, D-16). Alternatives: fold every frame (the store, its subscribers and
+  the show would see a change every frame), or fold only on the three named events (a
+  link written while the lamp turns would then lack the angle). The fold inside
+  `writeAddress` is marked so it does not schedule another write.
+- **D11 A key is use when the page acted on it, read from `defaultPrevented`** after the
+  controls and the input have handled it (review finding 4), instead of a second list of
+  the keys in the entry point. The show's own switch is found with the controls' own
+  `keyAction`. Hide (H) does poke the show, as the brief reads; the Hide button does not
+  (it is in `NOT_USE`). Recorded, not changed.
+- **D12 The invariant on sound is held in two places** (finding 6): the start's
+  callback (a stale request does nothing; `on` with the setting 0 stops) and a store
+  subscriber (the setting set to 0 while the audio is on or asking stops it).
 
 ## 11. Contract change requests
 

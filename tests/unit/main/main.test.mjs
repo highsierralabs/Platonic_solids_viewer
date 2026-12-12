@@ -89,6 +89,53 @@ test('a hash typed in goes to the store and the camera snaps', async () => {
   assert.deepEqual(page.replaced, [], 'an address opened is not written back');
 });
 
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+test('R1 (findings 1 and 8): a press on the picture folds the turned angle into the address, written once the pointer is released anywhere', async () => {
+  const { decode } = await import('../../../src/core/link.js');
+  const { lookBasis } = await import('../../../src/core/vec.js');
+  for (const release of ['pointerup on the window', 'pointercancel on the window', 'lost capture']) {
+    const { page, hook } = await load('#s=cube&r=1&y=0.5');
+    for (let i = 1; i <= 60; i++) page.runFrame(16 * i); // about a second of turning
+    const shown = hook.view().back;
+    page.fire('canvas', 'pointerdown', { pointerId: 7 });
+    const atPress = hook.settings().yaw;
+    assert.ok(Math.abs(atPress - 0.5) > 0.2, `${release}: the press folded nothing (yaw ${atPress})`);
+    await wait(400);
+    assert.deepEqual(page.replaced, [], `${release}: the address was written while the pointer was down`);
+    if (release === 'lost capture') page.fire('canvas', 'lostpointercapture', { pointerId: 7 });
+    else page.fire('window', release.split(' ')[0], { pointerId: 7 });
+    await wait(400);
+    assert.equal(page.replaced.length, 1, `${release}: the address was not written after the release`);
+    const s = decode(page.replaced[0]);
+    const back = lookBasis(s.yaw, s.pitch).back;
+    const off = Math.max(...back.map((v, k) => Math.abs(v - shown[k])));
+    assert.ok(off < 2e-3, `${release}: the address faces ${off} away from the picture`);
+  }
+});
+
+test('R1 (finding 11): a frame that throws does not end the loop, and a run of failures logs one error', async () => {
+  const { page, hook } = await load('#r=0');
+  page.runFrame(16);
+  page.runFrame(32);
+  let throwing = true;
+  Object.defineProperty(page.canvas, 'clientWidth', { get() { if (throwing) throw new Error('planted'); return 640; }, configurable: true });
+  const errors = [];
+  const was = console.error;
+  console.error = (...a) => errors.push(a.join(' '));
+  try {
+    for (let i = 3; i <= 8; i++) assert.ok(page.runFrame(16 * i), `frame ${i} was not asked for after a failing frame`);
+  } finally {
+    console.error = was;
+  }
+  assert.equal(errors.length, 1, `errors logged: ${errors.length}`);
+  const before = hook.frames;
+  throwing = false;
+  page.runFrame(200);
+  page.runFrame(216);
+  assert.equal(hook.frames, before + 2, 'the loop draws again once the fault is gone');
+});
+
 test('a hidden page asks for no frame, and showing it again starts the loop', async () => {
   const { page, hook } = await load('');
   page.runFrame(16);
