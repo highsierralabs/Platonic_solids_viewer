@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "The five Platonic solids as infinity-mirror LED lamps in one HTML file: the mirrors are traced per pixel in a WebGL2 fragment shader. No library at run time.",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=24.14.1 <25"
