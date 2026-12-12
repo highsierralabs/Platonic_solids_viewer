@@ -284,6 +284,92 @@ test('a pinch spread far goes inside, and closing it again comes out', () => {
   assert.equal(store.get().inside, 0);
 });
 
+// R1 (review finding 3): the pinch is read from both fingers together.
+function twoFingersTogether(initial) {
+  const t = setup(initial);
+  const dists = [];
+  const insides = [];
+  t.store.subscribe((s, changed) => {
+    if (changed.includes('dist')) dists.push(s.dist);
+    if (changed.includes('inside')) insides.push(s.inside);
+  });
+  t.p.pointer('pointerdown', 1, 460, 300);
+  t.p.pointer('pointerdown', 2, 540, 300); // 80 px apart
+  for (let i = 1; i <= 12; i++) {
+    t.p.tick(16);
+    t.p.pointer('pointermove', 1, 460 + 10 * i, 300);
+    t.p.pointer('pointermove', 2, 540 + 10 * i, 300);
+    t.p.runFrames(1);
+  }
+  t.p.tick(16); t.p.pointer('pointerup', 1, 580, 300);
+  t.p.tick(16); t.p.pointer('pointerup', 2, 660, 300);
+  return { ...t, dists, insides };
+}
+
+test('R1: two fingers moved together inside, 80 px apart, 10 px at a time: the view stays inside', () => {
+  const { store, insides, dists } = twoFingersTogether({ inside: 1, dist: 1.6 });
+  assert.equal(store.get().inside, 1);
+  assert.deepEqual(insides, [], `inside was written: ${insides}`);
+  assert.deepEqual(dists, [], `dist was written: ${dists}`);
+});
+
+test('R1: two fingers moved together outside: no zoom at all, not even for a moment', () => {
+  const { store, dists } = twoFingersTogether({ dist: 3.4 });
+  assert.deepEqual(dists, [], `dist was written: ${dists}`);
+  assert.equal(store.get().dist, 3.4);
+});
+
+test('R1: a real pinch closing inside takes the view out; a real spread outside zooms in by its ratio', () => {
+  const a = setup({ inside: 1, dist: 1.6 });
+  a.p.pointer('pointerdown', 1, 400, 300);
+  a.p.pointer('pointerdown', 2, 600, 300);
+  for (let g = 190; g >= 120; g -= 10) {
+    a.p.tick(16);
+    a.p.pointer('pointermove', 1, 500 - g / 2, 300);
+    a.p.pointer('pointermove', 2, 500 + g / 2, 300);
+    a.p.runFrames(1);
+  }
+  assert.equal(a.store.get().inside, 0, 'closing the fingers inside comes out');
+  assert.ok(a.store.get().dist >= EXIT_DIST);
+  const b = setup({ dist: 4 });
+  b.p.pointer('pointerdown', 1, 450, 300);
+  b.p.pointer('pointerdown', 2, 550, 300);
+  for (let g = 110; g <= 200; g += 10) {
+    b.p.tick(16);
+    b.p.pointer('pointermove', 2, 500 + g / 2, 300);
+    b.p.pointer('pointermove', 1, 500 - g / 2, 300);
+    b.p.runFrames(1);
+  }
+  assert.ok(near(b.store.get().dist, 2, 1e-9), `dist ${b.store.get().dist}, not 4 x 100 / 200`);
+  assert.equal(b.store.get().inside, 0);
+});
+
+test('R1: one finger moving while the other is held still is read once a frame', () => {
+  const { p, store } = setup({ dist: 4 });
+  p.pointer('pointerdown', 1, 450, 300);
+  p.pointer('pointerdown', 2, 550, 300);
+  p.tick(16); p.pointer('pointermove', 2, 650, 300); // gap 100 to 200
+  p.runFrames(1);
+  assert.ok(near(store.get().dist, 2, 1e-9), `dist ${store.get().dist}`);
+  p.tick(16); p.pointer('pointerup', 2, 650, 300);
+  p.tick(16); p.pointer('pointerup', 1, 450, 300);
+  assert.equal(p.pending(), 0);
+});
+
+test('R1 (finding 9): a flick\'s momentum stops when the view is set from elsewhere', () => {
+  for (const source of ['link', 'show', 'ui', 'main']) {
+    const { p, store } = setup();
+    p.mouseDrag([300, 300], [500, 300], { steps: 10, ms: 10 });
+    assert.ok(p.pending() > 0, 'momentum is running');
+    p.runFrames(2);
+    store.set({ yaw: 1.25, pitch: 0.1 }, source);
+    p.runFrames(1000);
+    assert.equal(store.get().yaw, 1.25, `${source}: the yaw set was pushed off by the momentum`);
+    assert.equal(store.get().pitch, 0.1);
+    assert.equal(p.pending(), 0);
+  }
+});
+
 test('the wheel zooms by notches and is prevented; on in goes inside, out comes out', () => {
   const { p, store, log } = setup({ dist: 3.4 });
   const e = p.wheel(-100);

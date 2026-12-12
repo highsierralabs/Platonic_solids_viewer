@@ -24,18 +24,28 @@
 //     speeding-up are limited, so a far change (the show, a control) is a smooth swing; yaw
 //     the short way round.
 //   - Auto-rotation: spin * SPIN_RATE rad/s is added to the yaw as a phase of the camera's
-//     own (never written to the store). Any change of yaw, pitch, dist or inside stops it
+//     own (the camera never writes the store; fold hands the phase over). Any change of yaw, pitch, dist or inside stops it
 //     at once (a drag takes over); after SPIN_IDLE seconds with no change it comes back
 //     smoothly. View.moving does not count it (T00-D9).
 //   - snap(settings) jumps to the settings, with no auto-rotation phase; the auto-rotation
 //     runs on at once (it is not eased back in).
+//   - fold(settings) -> yaw | null (beyond the contract, additive; D-16): folds the
+//     auto-rotation's angle into the yaw, so that the store, and the page address, hold the
+//     direction on the screen. It returns the yaw the store should now hold (settings.yaw
+//     plus the phase, wrapped as the store wraps it), or null when there is no phase, and
+//     clears the phase, moving the eased yaw by the same angle: the direction shown is the
+//     same the frame before and after, and the auto-rotation runs on from there with no
+//     pause (the folded yaw is not taken as a change of the view). The caller writes the
+//     returned yaw to the store.
 // USAGE:  import { createCamera } from './camera/index.js';
 //         const camera = createCamera(); camera.snap(settings);
 //         const view = camera.step(dt, settings, { width, height });
+//         const y = camera.fold(store.get()); if (y !== null) store.set({ yaw: y });
 //         A step before any snap snaps first. dt is clamped to 0..0.25 s.
 // OUTPUT: View: fresh arrays each call. View.inside is read from the geometry (the eye is
 //         inside every face plane), not from the setting.
 
+import { normalizeValue } from '../contracts.js';
 import { isInside, solidData } from '../core/solids.js';
 import { clamp, dot, lookBasis } from '../core/vec.js';
 import { springStep } from './spring.js';
@@ -250,5 +260,18 @@ export function createCamera() {
     };
   }
 
-  return { step, snap };
+  function fold(settings) {
+    if (!ready || phase === 0) return null;
+    const folded = normalizeValue('yaw', settings.yaw + phase);
+    // the eased yaw moves by the phase (a whole turn either way changes no direction), so
+    // its distance to the new target, its speed and the direction shown all stay the same
+    yaw = wrapPi(yaw + phase);
+    phase = 0;
+    // the store's new yaw is the fold, not a change of the view (no pause of the turn);
+    // a change the camera has not stepped yet is still seen as one
+    if (last.yaw === settings.yaw) last = { ...last, yaw: folded };
+    return folded;
+  }
+
+  return { step, snap, fold };
 }

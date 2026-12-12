@@ -304,6 +304,38 @@ test('M3: snap jumps; a step before any snap snaps', () => {
   assert.ok(Math.abs(Math.atan2(g.back[0], g.back[2]) + 2) < 1e-6);
 });
 
+test('R1 fold: the turned angle goes into the yaw; the picture does not move, a snap to it faces the same way, and a running turn does not pause', () => {
+  const yawOf = (f) => Math.atan2(f.back[0], f.back[2]);
+  const turn = (a, b) => ((yawOf(b) - yawOf(a) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
+  // Stopped: the turn has run 2.5 s from yaw 3.0 (across the seam), then spin is set to 0.
+  const settings = { ...defaults(), yaw: 3.0, spin: 1 };
+  const camera = createCamera();
+  camera.snap(settings);
+  const shown = run(camera, settings, 60, 2.5).at(-1);
+  settings.spin = 0;
+  const y = camera.fold(settings);
+  assert.equal(typeof y, 'number');
+  assert.ok(y >= -Math.PI && y < Math.PI, `folded yaw ${y} is wrapped as the store wraps it`);
+  settings.yaw = y;
+  for (const f of run(camera, settings, 60, 2)) {
+    assert.ok(angle(f.back, shown.back) < 1e-6, `the picture moved by ${angle(f.back, shown.back)} after the fold`);
+    assert.equal(f.moving, false);
+  }
+  assert.equal(camera.fold(settings), null, 'nothing left to fold');
+  const opened = createCamera();
+  opened.snap({ ...settings });
+  assert.ok(angle(opened.step(1 / 60, settings).back, shown.back) < 1e-6, 'a page opened on the folded yaw faces the same way');
+  // Running: a fold mid-turn neither moves the picture nor pauses the turn.
+  const s2 = { ...defaults(), spin: 0.5 };
+  const c2 = createCamera();
+  c2.snap(s2);
+  const before = run(c2, s2, 60, 3).at(-1);
+  s2.yaw = c2.fold(s2);
+  const next = run(c2, s2, 60, 1);
+  assert.ok(Math.abs(turn(before, next[0]) - 0.5 * SPIN_RATE / 60) < 1e-9, `first frame after the fold turned ${turn(before, next[0])}`);
+  assert.ok(Math.abs(turn(next[0], next[59]) - 59 * 0.5 * SPIN_RATE / 60) < 1e-6, 'the turn ran on at full rate');
+});
+
 test('M3: dt that is zero, negative, huge or not a number does no harm', () => {
   const settings = { ...defaults(), spin: 1 };
   const camera = createCamera();

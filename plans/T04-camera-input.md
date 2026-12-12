@@ -1,7 +1,7 @@
 ---
 id: T04-camera-input
 title: The view - turning, zooming, the way in and out
-status: in-progress
+status: done
 depends_on: [T00]
 owns: [src/camera/**, src/input/**, dev/camera/**, tests/unit/camera/**,
        tests/unit/input/**, plans/T04-camera-input.md]
@@ -167,6 +167,46 @@ the eye). Spin stills a second apart (dodecahedron): spin 0.5 changed 50% of cel
 and 1280x720 (dodecahedron outside and inside) looked at: the lamp fits the width
 upright; inside, the room fills the view without the stretch of a 124-degree height.
 
+### Review round 1 repairs (2026-12-12, 11:46 to 12:07 by the clock)
+
+Findings 1 (camera side), 3 and 9 of the outside review. First repairs of each behaviour;
+none failed. Failed repairs, by behaviour: none.
+
+- **Finding 1, the auto-rotation's angle (camera side).** `src/camera/index.js` gains
+  `fold(settings) -> yaw | null` (additive; the contract's Camera typedef lists it as an
+  optional member): it returns `settings.yaw` plus the phase, wrapped through the
+  schema's `normalizeValue('yaw', ...)` (the store's own wrap), clears the phase, moves
+  the eased yaw by the same angle and, when the camera has stepped the store's current
+  yaw, records the folded yaw as already seen, so the fold is not taken as a change of
+  the view (a turning lamp does not pause). The entry point (T06) calls it and writes the
+  yaw. Test `R1 fold: ...` in `tests/unit/camera/camera.test.mjs`: a stop after 2.5 s
+  across the seam, the picture unchanged for 2 s after the fold (under 1e-6 rad), a fresh
+  camera snapped to the folded yaw faces the same way, and a fold mid-turn neither moves
+  the picture nor slows the next frame's turn. On the code as it was: `TypeError:
+  camera.fold is not a function`.
+- **Finding 3, two fingers moved together.** `src/input/index.js`: the pinch is no longer
+  read on each finger's move. `readPinch` reads the gap from both fingers' positions
+  when both have moved since the last reading, or (one finger moving on its own) at the
+  next animation frame, or when a finger moves a second time before the other has (then
+  from the positions before that move). A finger lifting drops a half-read move. Tests
+  (`tests/unit/input/input.test.mjs`): `R1: two fingers moved together inside ...` and
+  `... outside: no zoom at all ...` (failing on the old code: inside `Expected values to
+  be strictly equal` on `inside`; outside `dist was written: 3.8857...,3.4,3.8857...`),
+  `R1: a real pinch closing inside takes the view out; a real spread outside zooms in by
+  its ratio`, `R1: one finger moving while the other is held still is read once a frame`.
+  All 21 earlier input tests pass unchanged. On the built product, Chromium with CDP
+  touch (`.tmp/R1/two-fingers.mjs`, `s=cube&i=1&r=0&v=0&e=void`, fingers 80 px apart
+  moved together 15 times by 10 px, 60 ms between moves): before the repair
+  `inside 0` after the first move; after it `inside 1` after every move, then a pinch
+  closing 200 to 100 px took the view out (`inside 0`).
+- **Finding 9, momentum after a new viewpoint.** `attachInput` subscribes to the store
+  and stops the momentum when yaw, pitch, dist or inside change from any source but
+  `'input'`; `detach` unsubscribes. Test `R1 (finding 9): a flick's momentum stops when
+  the view is set from elsewhere` (sources link, show, ui, main); on the old code: `link:
+  the yaw set was pushed off by the momentum`.
+
+`npm test`: 207 of 207 (input 26, camera 17). Gate: PASSED, 30 of 30 cases (12:03).
+
 ## 9. Surprises and discoveries
 
 - **CDP `touchEnd` lifts the fingers it lists** (Chromium 1248, `.tmp/T04/probe-touch.mjs`):
@@ -228,6 +268,22 @@ upright; inside, the room fills the view without the stretch of a 124-degree hei
 - **D9 Double tap** is recognised from pointer events for all pointer kinds (two taps
   under 300 ms and 10 px each, the second within 450 ms and 30 px), not from `dblclick`,
   so a mouse and a finger behave alike and it is called exactly once.
+- **D10 The auto-rotation's angle is handed over by the camera (`fold`), not written by
+  it** (review round 1, D-16 of the design). Alternatives: a camera that writes the store
+  itself (the camera has no store and should not gain one), or the entry point adding a
+  returned phase to the store's yaw (then the wrap and the "not a change" bookkeeping
+  would live in two modules and could disagree, and a disagreement shows as a 0.6 s pause
+  of the turn). Chosen: `fold` returns the yaw already wrapped as the store wraps it and
+  marks it seen.
+- **D11 The pinch is read from a whole set of finger positions** (review finding 3): when
+  both have moved, at the next frame for one finger alone, or before a finger's second
+  move. Alternative: once a frame only. Rejected because the earlier unit tests (and any
+  page whose frames are slow) read the pinch between frames; the rule kept every earlier
+  test unchanged and never reads one finger's move while the other's move of the same
+  event is still to come.
+- **D12 Momentum yields to any other source's change of the view** (review finding 9).
+  A fold of the auto-rotation (source `'main'`) also stops it; it is written only with the
+  address, 250 ms after the last change, so in practice not during a flick.
 
 ## 11. Contract change requests
 
