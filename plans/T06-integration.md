@@ -1,7 +1,7 @@
 ---
 id: T06-integration
 title: Integration - the entry point, the browser cases, the planted faults
-status: done
+status: in-progress
 depends_on: [T00, T01, T02, T03, T04, T05]
 owns: [src/main.js, tests/unit/main/**, tests/browser/cases/**, plans/T06-integration.md]
 reads: [architecture.md, AGENTS.md, plans/README.md, src/**, dev/fixtures/**, scripts/**,

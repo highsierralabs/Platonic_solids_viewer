@@ -1,7 +1,7 @@
 ---
 id: T03-leds-sound
 title: The LED show - presets, palettes and the microphone
-status: done
+status: in-progress
 depends_on: [T00]
 owns: [src/leds/**, src/audio/**, dev/leds/**, tests/unit/leds/**, tests/unit/audio/**,
        plans/T03-leds-sound.md]

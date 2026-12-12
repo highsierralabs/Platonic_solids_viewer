@@ -1,7 +1,7 @@
 ---
 id: T00-foundation
 title: Foundation - contracts, core, tooling and the fixture host
-status: done
+status: in-progress
 depends_on: []
 owns: [package.json, package-lock.json, scripts/**, src/contracts.js, src/core/**,
        src/shell.html, dev/fixtures/**, tests/unit/core/**, tests/browser/lib/**,

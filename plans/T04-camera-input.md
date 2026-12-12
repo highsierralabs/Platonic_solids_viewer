@@ -1,7 +1,7 @@
 ---
 id: T04-camera-input
 title: The view - turning, zooming, the way in and out
-status: done
+status: in-progress
 depends_on: [T00]
 owns: [src/camera/**, src/input/**, dev/camera/**, tests/unit/camera/**,
        tests/unit/input/**, plans/T04-camera-input.md]
