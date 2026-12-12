@@ -1,0 +1,169 @@
+# Run log: Platonic Solids Viewer
+
+The record of how this build was run: what was asked for, what was agreed, what changed,
+and what went wrong along the way. Written only by the orchestrating agent, at the time
+each thing happens. Times are read from the clock when the thing happens, never
+estimated ahead: a time is written after its event, from the clock or from the event's own
+record (a file's time, a commit's), and a row for something still to come stays empty.
+The design is in [architecture.md](../architecture.md); the work is in
+[plans/](../plans/README.md).
+
+This build is run by the `go-claude-go` skill's procedure. The operator gave the brief as
+a plain message in the skill's terms ("Full mode. Use the evidence harness.", "Folder:"),
+not through the slash command; the orchestrator read the skill's files and the local
+notes and follows them. An agent picking the run up reads that skill first, then this
+file.
+
+## Kickoff
+
+| | |
+|---|---|
+| Started | 2026-12-12 07:07 (PST) |
+| Mode | Full, named by the brief ("Full mode.") |
+| Main session model | Claude Fable 5.2 (`claude-fable-5-2`), orchestrator only: it writes the design, briefs, checks reports, commits and closes out, and is never a subagent |
+| Subagent models | Every Agent call names its model: Opus for planning, building and anything that needs judgment; Sonnet for well-specified routine work and the stranger's pass; Haiku for mechanical lookups. No forks. (The brief: "none runs on Fable: name opus, sonnet or haiku for each, and start no forks.") |
+| Review count | One round on the product and one confirmation of its repairs, with one more repair and its confirmation held in reserve for a blocker; every request counted. Reviewer: Codex, model `gpt-6.2-astra` (probe at 07:08 answered with `model: gpt-6.2-astra` in its header) |
+| Ceiling | None named (full mode) |
+| Usage at start | Weekly meter 14%, read at 07:08 from the statusline cache (written 07:05) and from this session's own usage file, which agree. Session cost so far 2.07 USD from the same file |
+| Meter | The session cost covers the main session; whether it counts subagents is not known. The reviewer runs on a separate subscription and is not on this meter. No ceiling rests on either figure |
+| Delivery | Private remote `https://github.com/highsierralabs/Platonic_solids_viewer`, created empty and private, first push after the design approval, then at milestones and the release (the brief: "Set up a private remote repo with the highsierralabs github.") |
+| Evidence harness | Yes, asked for by the brief. Runner `gcg-evidence 0.4.0`, observe mode |
+
+**The brief, word for word** (two photographs came with it: a dodecahedron infinity lamp
+with diffused strips in blue, violet and cyan on a stand, and a cube "hypercube" with
+discrete rainbow LED dots; they are product photographs and are kept out of the tracked
+tree, in the ignored `.tmp/ref/`):
+
+> Build a Platonic solids viewer that works like the mirror cubes (also called a led
+> hypercubes) that are sold where the sides are made of one way glass with led strips
+> inside that create the illusion of a great depth inside of the Platonic solid. I've
+> included two sample images.
+>
+> One HTML file, with a full screen and hidden controls options.
+>
+> Put it in its own new git repository under this workspace's git governance baseline
+> (Git_Governance/BASELINE.md, set up with Git_Governance/tools/adopt.sh). Set up a
+> private remote repo with the highsierralabs github.
+>
+> If you use subagents, none runs on Fable: name opus, sonnet or haiku for each, and
+> start no forks.
+>
+> Full mode. Use the evidence harness.
+>
+> Folder: Platonic_solids_viewer
+
+**Opening questions.** One call of three questions, asked at 07:09 and answered by 07:11.
+The delivery and size questions were not asked: the brief settled both.
+
+1. "Platonic Solids Viewer (folder Platonic_solids_viewer, slug platonic-solids-viewer,
+   unless you say otherwise): all five solids as infinity-mirror lamps, the mirrors
+   traced per pixel in a WebGL2 shader, with LED style switchable between discrete dots
+   (your cube photo) and diffused strips (your dodecahedron photo). What should the LEDs
+   do?"
+   - Animated presets (Recommended): a list of patterns (rainbow chase, colour cycle,
+     pulse, sparkle, two-tone, single colour) with speed, brightness and colour
+     controls. No permissions needed; everything checkable here.
+   - Presets + sound-reactive: the same presets plus a microphone mode where the LEDs
+     follow sound, as the sold cubes do. Asks for mic permission in the browser; I can
+     only check it crudely here (a synthetic tone), your ear and room are the real test.
+   - Static colours only: colour schemes with no animation beyond the solid turning.
+   - **Answer: "Presets + sound-reactive"**
+2. "Platonic Solids Viewer: what surrounds the solid?"
+   - Dark studio (Recommended): like your photos: the solid on a slim stand over a dark
+     glossy surface that picks up its glow, with soft out-of-focus coloured lights
+     behind. Drawn in the same shader, no image files.
+   - Black void: the solid alone on pure black, nothing else drawn.
+   - Both, switchable: studio by default with a control that switches to the black void.
+   - **Answer (typed): "Option 3, but also an  an outerspace scene (stars, nebula) in
+     addition to the black scene"**
+3. "Platonic Solids Viewer: which extras belong in the first release? Anything not picked
+   is a non-goal for this build." (multiple choice)
+   - Go inside the solid: the camera can pass through the glass and look around from
+     inside the mirror room, where the lattice surrounds you.
+   - Auto show: left alone (or switched on), it cycles through solids and patterns by
+     itself: with full screen and hidden controls it becomes a display piece.
+   - Save a still (PNG): a button and key that saves the current picture as a PNG file.
+   - Share link: the current solid, pattern and settings are kept in the page address,
+     so a look can be bookmarked or sent.
+   - **Answer: "Go inside the solid,Auto show,Save a still (PNG),Share link"** (all four)
+
+The name was not changed: Platonic Solids Viewer, folder `Platonic_solids_viewer`, slug
+`platonic-solids-viewer`.
+
+## Design approval
+
+| Design | Tag | Approved | The operator's words |
+|---|---|---|---|
+
+Changes the operator asked for before approving, if any.
+
+## Clock
+
+One line at each unit boundary (a milestone, a round sent or returned, a batch of
+repairs), from the clock: the time, the active minutes used so far, the usage figure if
+readable. Active time is the clock since the start less the time the whole run stood
+idle in the waits below. No ceiling is named, so the active minutes are a record, not a
+limit.
+
+- 07:07, started; local notes, skill files and neighbours read; reviewer probe ok
+- 07:11, opening questions answered; repository created and the baseline adopted
+
+**Waits on the operator.** One line each: asked at, answered at, what was asked, and
+from when to when nothing of the run was working. Only that idle part comes out.
+
+- Asked 07:09, answered 07:11: the opening questions. Idle about 2 minutes.
+
+## Design changes
+
+Requests to change something under "What is agreed" in architecture.md. One row each, and
+a section below the table for each with: the agreed item it touches, the evidence, the
+options with what each costs and which was recommended, what was blocked meanwhile, and the
+operator's answer word for word.
+
+| Id | Raised | Agreed item | What | State | Design tag after |
+|---|---|---|---|---|---|
+
+None so far.
+
+## Reviews
+
+One row per request to the reviewer, opened when the request is sent and filled in when
+it comes back, so that one which never answered is still here. "Model as reported" is read
+from the reviewing tool's own output, not from the command that was typed; "When" is the
+time the output was written, read from the file. "Round" is numbered against the agreed
+count ("1 of 2"); every request has a row, whatever it was called, and so does a
+stranger's-eyes pass, marked as testing. The requests, the outputs and the triage are kept
+outside this repository, in the review folder the local notes name.
+
+| Round | When | What was reviewed | Reviewer | Model as reported | Findings | Confirmed | Fixed in |
+|---|---|---|---|---|---|---|---|
+
+## Decisions made for the operator
+
+Calls that did not touch what was agreed but that the operator might still have wanted a
+say in. One line each, with where the reasoning is.
+
+| Date | Decision | Where it is recorded |
+|---|---|---|
+| 2026-12-12 | The brief was treated as a go-claude-go run although the slash command was not used, because it is written in the skill's terms | The head of this file |
+| 2026-12-12 | The two product photographs are not committed (they are someone else's pictures); they sit in ignored scratch as a reference for the look | Kickoff, above |
+
+## Incidents
+
+Things that went wrong with the run itself, not with the build: a model limit, a hook that
+misfired, work lost or redone, a process left running, a check that failed through no
+fault of the change. Added when they happen.
+
+| Id | When | What happened | What it cost | How it stands |
+|---|---|---|---|---|
+
+None so far.
+
+## Resumptions
+
+| When | By | From what state |
+|---|---|---|
+
+## Closeout
+
+Not yet written.
