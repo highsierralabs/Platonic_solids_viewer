@@ -255,9 +255,12 @@ bool scn_hit(vec3 ro, vec3 rd, out ScnHit h) {
   vec3 rr = vec3(rd.x, -rd.y, rd.z);
   bool legSeen = false;
   if (tr < tb) { tb = tr; what = 2; }
+  // the legs and the hub are drawn only from above the table, as the base ring is: from
+  // below they would cross the underside of the lamp
+  bool above = ro.y > uScnFloorY - 1e-4;
   for (int i = 0; i < 4; i++) {
     float r = uScnLegR[i];
-    if (r <= 0.0) continue;
+    if (r <= 0.0 || !above) continue;
     vec3 a = uScnLegA[i];
     vec3 ab = uScnLegB[i] - a;
     float len = length(ab);
@@ -296,11 +299,6 @@ bool scn_hit(vec3 ro, vec3 rd, out ScnHit h) {
   } else {
     h.color = light * vec3(0.5, 0.52, 0.56) + vec3(0.003, 0.003, 0.004);
     h.gloss = 0.12;
-    if (ro.y < uScnFloorY) {
-      // seen from below the table: dark rods against the lamp, no reflected LEDs
-      h.color *= 0.2;
-      h.gloss = 0.0;
-    }
   }
   return true;
 }

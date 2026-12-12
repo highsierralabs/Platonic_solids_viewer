@@ -186,6 +186,8 @@ for the unit tests).
 - **Firefox and WebKit**, each scene, default view, 1280x720: the same pictures as
   Chromium's.
 
+- 2026-12-12, after the public release, at the operator's word (plan T10): `src/scenes/studio.js`: the legs and the hub are not drawn from below the table, as the base ring is not.
+
 ## 9. Surprises and discoveries
 
 - **A light disc cut by the table looks like a hard horizon even when it is faded.** With
