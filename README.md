@@ -12,9 +12,9 @@ for every pixel from the solid's own faces (WebGL2), so each solid shows its own
 Open `docs/release/platonic-solids-viewer.html` in a current browser (the page's own message
 names Chrome, Edge, Firefox and Safari). It runs from disk (double-click it) or from any web
 server, and needs WebGL2: without it the page says so instead of showing a blank screen. That
-file is put in place at the release; until then `npm run build` makes
-`dist/platonic-solids-viewer.html`, which is the same page. The first picture takes a second or
-two while the page prepares its shaders; a line says so.
+file (104,007 bytes) is byte for byte the build the gate passed (`npm run build` writes the same
+bytes to `dist/platonic-solids-viewer.html`), and `npm run release:check` proves it. The first
+picture takes a second or two while the page prepares its shaders; a line says so.
 
 ## What you can do with it
 
@@ -39,8 +39,8 @@ two while the page prepares its shaders; a line says so.
 - **Auto show** (switch, or A): every 20 seconds by default (5 seconds to 2 minutes) the lamp
   dips to dark and returns with a new solid, preset, palette, hue and viewpoint, sometimes with
   the other LED style or from inside. It leaves the setting, brightness, speed, depth, LED
-  count and auto-rotate alone. Using the picture or controls pauses it; it carries on after 10
-  seconds alone. It is off until you switch it on.
+  count and auto-rotate alone. Using the picture, the controls or the shortcut keys pauses it; it
+  carries on after 10 seconds alone. It is off until you switch it on.
 - **Keep it:** Save PNG (button, or S) saves the picture at the canvas's size as
   `platonic-<solid>-<date>-<time>.png`; Copy link (button, or C) copies the page address with
   the current look in it.
@@ -82,7 +82,7 @@ address, or editing it in an open page, restores the look. The keys: `s` solid, 
 `p` preset, `c` palette, `h` hue shift, `v` speed, `b` brightness, `d` reflection depth,
 `n` LEDs per edge, `e` setting, `y` `x` `z` yaw, pitch and distance, `i` inside, `r`
 auto-rotate, `a` auto show, `t` show period, `u` controls shown. A key that is missing, unknown
-or has a bad value gives the default and no error.
+or has a bad value gives the default and no error ("Known limits" has two exceptions).
 
 It does **not** hold sound mode or its sensitivity: a page that opened the microphone because
 of a link would be a surprise. It cannot hold full screen: browsers allow it only after a click
@@ -112,8 +112,9 @@ see `THIRD-PARTY-NOTICES.md`. Node 24.14.1 or a later 24.x is needed.
 ```
 npm ci            # install the two pinned development tools
 npm run build     # src/main.js -> dist/platonic-solids-viewer.html, prints its size
-npm test          # the unit tests, node --test, about a second
+npm test          # the unit tests, node --test, a few seconds
 npm run gate      # plans check, import rules, unit tests, build, browser cases; about two minutes
+npm run release:copy    # dist/ file -> docs/release/; release:check compares the two
 ```
 
 The gate uses the Chromium, Firefox and WebKit builds already in Playwright's cache and
@@ -125,11 +126,12 @@ was run is `docs/RUN_LOG.md`.
 
 **The gate** (`npm run gate`) stops at the first of five members that fails. On the built file
 it passed: the plans check (every file belongs to exactly one plan), the import rules (every
-import in `src/` is a relative file inside `src/`, so no package reaches the page), 188 unit
-tests, the build, and 30 browser runs of 19 cases. The unit tests cover the pure parts: the
-solids' geometry (counts, equal edge lengths, Euler's formula), the settings store, the address
-codec, gestures, keys, the auto show, the microphone's envelopes, the palettes and the
-resolution stepping.
+import in `src/` is a relative file inside `src/`, so no package reaches the page), 207 unit
+tests, the build, and 30 browser runs of 19 cases; the gate takes about 130 s. The unit tests
+cover the pure parts: the solids' geometry (counts, equal edge lengths, Euler's formula), the
+settings store, the address codec, gestures, keys, the auto show, the microphone's envelopes,
+the palettes and the resolution stepping, and the entry point and the renderer's set-up on a
+stand-in page and WebGL context.
 
 **What the browser cases read.** The picture: the canvas read back through WebGL after the
 page's own draw, counted and compared within a margin. That shows something of the right kind
@@ -138,24 +140,31 @@ The state: a read-only test hook. Bytes: the saved PNG and the built file. They 
 solids drawn and different from each other, more depth at a higher depth setting, dots against
 strips, every preset moving and holding still at speed 0, the sliders, the three settings,
 drag, zoom and going inside, full screen, hiding, the auto show pausing and resuming, the PNG,
-the address round trip and bad addresses, sound following a signal, a refused microphone, the
-missing-WebGL2 message, and one file that loads nothing.
+the address round trip (with the angle the auto-rotation reached) and bad addresses, sound
+following a signal, a refused microphone, the missing-WebGL2 message, and one file that loads
+nothing.
 
 **Browsers and machine.** A desktop with a discrete GPU, Windows 10. Chromium 156 (on the GPU
 through ANGLE on Direct3D 11, 1280x720) runs all 19 cases. Firefox 157 runs 6 and WebKit 27.2
 runs 4 of them at 640x360; one more case reads the built file as text. Those are the builds
 Playwright 1.64.1 pins; the WebKit is Playwright's, not Safari. Firefox's and WebKit's
 renderer strings do not say which graphics path they used. Speed was measured by hand in
-Chromium on the finished page, and is not gated: 2 to 8 ms a frame at 1920x1080 depending on
-the view, the worst (inside the dodecahedron, dots, deepest setting) 7.8 ms median and 8.3 ms
-at the 90th percentile; and about 0.9 s (black void) to 1.5 s (studio, space) to the first
+Chromium on the final file, and is not gated: 2 to 8 ms a frame at 1920x1080 depending on the
+view, the worst (inside the dodecahedron, dots, deepest setting) 7.8 ms median and 8.4 ms at
+the 90th percentile; and about 0.9 s (black void) to 1.5 s (studio, space) to the first
 picture after a cold start.
 
-**Deliberate faults.** Thirteen faults were planted one at a time (in the trace, the LED
+**Deliberate faults.** Nineteen faults were planted one at a time, each on a copy of the source,
+and the case meant to catch each did. Thirteen came before the review (in the trace, the LED
 shapes, the pattern clock, a scene, the sound path, the camera, the hide switch, the still, the
-address, the auto show, the one-file rule, the fallback message and the eye position) and the
-case meant to catch each did. Six cases were not tried this way: `led-controls`,
-`sound-unavailable`, `zoom-inside`, `gesture-hygiene`, `fullscreen` and `link-garbage`.
+address, the auto show, the one-file rule, the fallback message and the eye position). Six came
+after it, when six cases were tightened because the review showed they could pass on a defect
+(the angle the auto-rotation reached, the Brightness slider, the nebula, drawing during gestures,
+the fading notice and the order of the saved picture's rows); the earlier form of each passed on
+the same fault. Four cases were not tried this way: `sound-unavailable`, `zoom-inside`,
+`fullscreen` and `link-garbage`. The check `solids-draw` was narrowed so that glow does not trip
+it: a lamp drawn a quarter of its radius to one side still passes it; one drawn a third or more
+to one side does not.
 
 **Looked at, not measured.** The look was judged by eye on stills at 1280x720 and at 412x915
 (a desktop window with a phone's shape, not a phone), covering the solids, the three settings,
@@ -173,7 +182,7 @@ refraction, no dust.
   phone browser, and whether the controls are comfortable are unknown.
 - **The microphone with real sound in a room.** Sound was checked with a synthetic signal: a
   WAV file as the fake microphone in Chromium (the picture's brightness followed it, correlation
-  0.99 in the gate's run), and Firefox's fake stream (the microphone is on and the picture
+  0.98 and 0.99 in two gate runs), and Firefox's fake stream (the microphone is on and the picture
   differs from sound off; it is a steady tone, so it does not show the picture varying). No
   real microphone was opened. Whether it looks good with music is unjudged.
 - **Safari on Apple hardware.** WebKit runs on Windows through Playwright, where it has no
@@ -185,7 +194,44 @@ refraction, no dust.
   show (none was longer than about half a minute); a screen reader (names and live regions were
   read from the page, not heard); a trackpad pinch; other machines and GPUs.
 
-**Review: to be filled in at the release**
+**Reviewed, and looked at by others.** The code was reviewed by Codex (model `gpt-6.2-astra`, as
+its own output reported) in two rounds, on a copy of the product. It ran the unit tests and no
+browser. The first round looked for defects and made 23 findings: ten product defects, all
+repaired, three of them blocking a release (a link that lost the angle the auto-rotation had
+reached, two fingers moved together throwing the view out of the lamp, and a microphone that
+could stay open with sound mode off after on, off, on during the permission prompt); two
+statements of the design that were out of date, corrected; two findings kept by decision; and
+nine weaknesses in the checks, six repaired (the six cases above) and three written down. The
+second round checked the repairs: nine fixed, nine partly, five unchanged by decision, and seven
+side effects of the repairs, none of which stops a release. None of those was repaired, so the
+product is exactly what the second round read; they are in "Known limits". Before the review a
+tester who knew nothing of the code used a copy of the page for 35 minutes in three browsers.
+The pictures were inspected by the build's orchestrating agent on contact sheets of every solid,
+setting and LED style, outside and inside, at 1280x720 and 412x915.
+
+## Known limits
+
+- A link holds the look and the viewpoint, not the instant of an animation: a look frozen with
+  Speed at Still opens on the same preset at its first moment.
+- On a page that has not been touched, the address keeps the angle it opened with while the lamp
+  turns by itself. After the first change of any setting it follows the turn (it is rewritten
+  about four times a second), and Copy link always gives the angle on the screen.
+- Inside the lamp, a pinch that closes the gap between two fingers by about a tenth comes out.
+  Moving two fingers together does not take the view out, because the page reads both fingers'
+  positions at once; this has not been tried on a real touch screen.
+- Opening Help, Full screen, Save PNG or Copy link with Tab and Enter does not pause the auto
+  show. The shortcut keys, any use of the mouse or a finger, and any change of a setting do.
+- A PNG saved while the auto show is dimming for a change is saved at full light.
+- Pressing C (copy link) during a flick stops the flick.
+- Failure paths that were read but not exercised on a device: a window larger than the graphics
+  card's largest texture (the picture may be stretched or missing), a graphics card that refuses
+  a render target, and a shader that fails to compile (Save PNG can then save a blank picture).
+- What the checks do not show: that the lattice is geometrically right beyond a cube seen face
+  on (it rests on looking); that two presets are not the same pattern under two names (unit
+  tests of the LED chunk cover that, not the browser cases); and that the microphone level
+  follows the microphone rather than something else (scratch runs with a silent and a keyed
+  signal showed it; the gate's case compares the picture with the page's own level).
+- Not verified on real hardware: a phone or tablet, real sound, Safari on Apple hardware.
 
 ## Licence
 
