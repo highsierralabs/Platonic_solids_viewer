@@ -221,7 +221,7 @@ them.
   - `SCHEMA` and `DEFAULTS`: every settings key with its kind (a list id, a number with
     a range, a switch), its default, its key in the page address, and whether the
     address holds it. Keys: the solid, LED style, pattern, palette, hue shift, speed,
-    brightness, depth, LEDs per edge, setting, yaw, pitch, distance, inside, auto-rotate
+    brightness, depth, LEDs per edge, setting, yaw, pitch, distance, inside, auto-rotate on or off (added 2026-12-12, D-20), its
     speed, auto show and its period, controls shown, sound mode, sound sensitivity.
   - The GLSL chunk contract, as text: world units (the solid is centred at the origin
     with circumradius 1, y up), the standard uniforms the renderer always sets (time,
@@ -380,6 +380,8 @@ orchestrator) owns the design files, the run log, the governance files, the plan
 | D-17 | 2026-12-12. While the lamp turns by itself after any change of a setting, the address is rewritten about four times a second with the angle on the screen; on a page never touched it keeps the angle it opened with until the first change. This came with the repair of D-16 and was not intended; the confirmation round found it and it was measured on the product (3.8 to 3.9 writes a second in three engines over 36 s, no error or warning; the write is in a try/catch). Kept. Lost: writing the address only when the turn stops | The address then holds the look on the screen, which is what R9 asks; changing it would be a product change after the last review round |
 | D-18 | 2026-12-12. Two starting values of §5 were not held, and stand as measured. The first picture takes 0.9 s in the void and 1.4 to 1.5 s in the studio and in space, cold, against a target of under 1 s (it was 18 to 20 s before the renderer was restructured). Nineteen faults were planted against a figure of twelve: thirteen before the review round and one with each of the six cases it changed | The compile time left is the scenes' and the LED chunk's own code at one call site each; a further cut would be a change of the picture's code after the review. Each case changed for the review had to be seen failing, and a repair brings its case |
 | D-19 | 2026-12-12, after the release. The repository goes public under MIT with a showcase README, pictures and a site, at the operator's word (A10; plan T09). The site serves the committed release file and rebuilds nothing | The operator's decision; the file served is then the file that was gated |
+| D-20 | 2026-12-12, after the release, at the operator's word: "The auto-rotation needs to be opt in. The default should be off with a switch to enable it like the sound reactive mode." A switch `turn` (address `o`, default off, key R) was added to the settings; `spin` stays as the speed and direction (address `r`). Lost: making `spin` default to 0 alone, which would have left a slider and no switch. A link made before this change opens still | The operator's direction; an additive contract change, so links made before still open |
+| D-21 | 2026-12-12, after the release, at the operator's word: "In Dark Studio when you view the lamp from below the base disappears as it obscures the view. The legs remain in view though. They should behave the same as the base." The legs and the hub are not drawn from below the table, as the base ring is not; the ring's dark band in the background stays | The operator's direction |
 
 ## 10. Open risks
 

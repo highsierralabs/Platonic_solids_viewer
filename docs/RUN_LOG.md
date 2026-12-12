@@ -387,3 +387,8 @@ done under plan T09; from here on commits and pushes are made only at their word
   the repository is public; Pages is on (source: the workflow); the first deploy succeeded
   and the site answers with the release file's own bytes (sha256 56fab236...46abdb, 104,007
   bytes). Plan T09 is done. From here a push to `main` republishes the site.
+- 2026-12-12. The operator: "The auto-rotation needs to be opt in. The default should be off
+  with a switch to enable it like the sound reactive mode. In Dark Studio when you view the
+  lamp from below the base disappears as it obscures the view. The legs remain in view
+  though. They should behave the same as the base." Done under plan T10 (D-20, D-21):
+  not yet committed, released or pushed.

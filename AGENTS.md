@@ -196,6 +196,9 @@ Learned in T00 `[O: T00]`:
   inside a subscriber is queued, not nested; the default source is `'main'`.
   `decode` returns every key the address holds (the default for one absent or bad) and
   never `sound` or `sens`.
+- **Auto-rotation is opt-in** (since 2026-12-12, plan T10): the switch `turn` (address `o`,
+  default 0) turns it on, and `spin` (address `r`, default 0.25) is only its speed and
+  direction. The camera turns at `turn ? spin : 0`.
 - **`View.moving` does not count auto-rotation** (T00-D9): with `spin` on by default
   nothing would ever settle. For a still or a picture comparison open the page with
   the address `r=0&v=0` (spin 0, speed 0).
