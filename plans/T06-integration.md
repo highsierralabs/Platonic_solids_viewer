@@ -1,7 +1,7 @@
 ---
 id: T06-integration
 title: Integration - the entry point, the browser cases, the planted faults
-status: ready
+status: in-progress
 depends_on: [T00, T01, T02, T03, T04, T05]
 owns: [src/main.js, tests/unit/main/**, tests/browser/cases/**, plans/T06-integration.md]
 reads: [architecture.md, AGENTS.md, plans/README.md, src/**, dev/fixtures/**, scripts/**,
@@ -92,6 +92,33 @@ wave's product work took, as the orchestrator's brief states it.
 
 Human checks: none here; the stranger's pass and the operator's devices follow.
 
+### Planted faults (run 09:12 to 09:15)
+
+`node .tmp/T06/mutate.mjs`: each fault on a copy of `src/` in `.tmp/T06/mut/<name>/`, built
+with `scripts/build.mjs --entry`, the expected case run on it with `scripts/verify.mjs
+--file` (Chromium unless named). Every fault was caught.
+
+| Req and path | Fault (one text change) | Case | What happened | Left unshown |
+|---|---|---|---|---|
+| R1 trace | bounce loop ends after one bounce (`trace.js`) | `mirror-depth` | FAIL: depth 0 and 1 identical (ratio 1, one run a half) | a wrong reflection direction that still recedes |
+| R2 LED shapes | dots drawn as strips (`trace.js` style test) | `led-style` | FAIL: share 0, dots 1 run | dot size and roundness |
+| R2 pattern chunk | the LED clock never advances (`leds/index.js`) | `patterns-animate` | FAIL: every preset moved 0 | a single preset broken while the rest move (each is read, so it would show) |
+| R4 scene chunk | space's two star layers multiplied by 0 (`space.js`) | `scenes-differ` | FAIL: 0 star points | the nebula's look |
+| R3 sound path | `audio.frame` always silent (`audio/index.js`) | `sound-follows` | FAIL: state on, level span 0, correlation 0 | Firefox's side (it reads only a difference) |
+| R5 camera | the camera ignores the yaw setting (`camera/index.js`) | `drag-turns` | FAIL: yaw changed, picture share 0 | pitch-only faults |
+| R6 hide switch | the bar is never hidden (`ui/index.js`) | `hide-controls` | FAIL: the bar and its buttons keep a box | |
+| R8 still | the still drawn with fade 0 (`main.js`) | `save-still` | FAIL: PNG mean 0,0,0 against 15.6,13.1,23.7 | |
+| R9 address | `replaceState` never called (`main.js`) | `link-roundtrip` | FAIL: the address unchanged, six settings differ on the second page | |
+| R7 show | the show never resumes (`show/index.js` idle) | `auto-show` | FAIL: resumed false after 20 s | the show's choice of looks |
+| R10 one file | an image loaded at start (`main.js`) | `one-file` (file, chromium) | FAIL both: the scan finds `src=`; the page asks for the image | |
+| R10 fallback | the fallback message never shown (`main.js`) | `no-webgl2` | FAIL: no box | |
+
+Cases not seen failing on a planted fault (each was seen failing on its own method while
+being written, which is not the same): `solids-draw` in Chromium, `led-controls`,
+`sound-unavailable`, `zoom-inside`, `gesture-hygiene`, `fullscreen`, `link-garbage`.
+`webkit.one-file` fails on a real fault (Surprises). Those seven rows rest on their
+descriptions and on the orchestrator's inspection for a fault in what they read.
+
 ## 7. Idempotence and recovery
 
 `dist/` is rebuilt by every gate run. Mutant copies live in `.tmp/T06/` and are never
@@ -99,16 +126,176 @@ copied back.
 
 ## 8. Progress
 
-- [ ] M1 sound in a headless browser
-- [ ] M2 the entry point
-- [ ] M3 the cases and the faults
+Started 08:41 (clock). M3 started 08:53 with a deadline of 09:38 (45 minutes for cases
+and faults together).
 
-Failed repairs, by behaviour: none.
+- [x] M1 sound in a headless browser (08:42). `.tmp/T06/m1.mjs` with `.tmp/T06/mic.html`
+  (a bare `getUserMedia` + analyser page), a WAV written by the script (220 Hz at 0.8, 1 s
+  on, 1 s off). Peaks of the analyser's time-domain signal (of 128) every 0.1 s:
+  Chromium `on; 103 x10, 0 x9, 103 x11, 0 x9, 103 103` (rises and falls with the WAV);
+  Firefox `on; 13` on every sample (a steady tone). Confirms AGENTS.md; no second try.
+- [x] M2 the entry point (08:50). `src/main.js`; `npm run build` gives
+  `dist/platonic-solids-viewer.html`, script 92,681 bytes, file 94,149 bytes. Unit tests
+  `tests/unit/main/main.test.mjs` (5, on a stand-in page without WebGL2). Stills at both
+  sizes in `.tmp/T06/shots/` (see Outcomes). Time to the first picture: see Surprises
+  (far over the 1 s target).
+- [x] M3 the cases and the faults (started 08:53, deadline 09:38). Nineteen case modules
+  in `tests/browser/cases/` (helpers in `_util.mjs`), 30 runs across the engines; the
+  table below. First full gate at 09:05: 26 of 30 passed in 309.7 s; failed
+  `chromium.scenes-differ` (star region too small: 10 points in the gate against 24
+  alone; the region was widened to both side quarters, 210 points),
+  `firefox.solids-draw` and `webkit.solids-draw` (the glow band outside the outline was
+  set in cells, too narrow at 640x360; set in CSS pixels), and `webkit.one-file` (the
+  product defect under Surprises). Faults: `.tmp/T06/mutate.mjs`, table in §6.
+
+Failed repairs, by behaviour: none (no repair of the product was made here).
+
+### The cases
+
+Chromium on the GPU at 1280x720 runs all of them; Firefox and WebKit (640x360) run the
+smoke subset shown. Each description in its module states its margins.
+
+| Id | Req | Engines | Reads | Method and margin, in short |
+|---|---|---|---|---|
+| `solids-draw` | R1 | chromium, firefox, webkit | picture, state (camera) | per solid in the void: >= 85% of cells > 20 px inside the outline projected in JS from the vertices and the hook's camera lit (luma > 6), <= 3% of cells > 40 px outside; the five differ pairwise in > 5% of cells (margin 8) |
+| `mirror-depth` | R1 | chromium | picture | cube face on, depth 0 vs 1: two bright runs a half along the middle row at depth 0 (edge and its smaller image); depth 1 >= 1.3x summed luma inside the outline and >= 3x at the vanishing point |
+| `led-style` | R2 | chromium | picture | strips vs dots differ in > 3% of cells; along the farthest edge, traced from the vertices and sampled at 120 points, dots >= 6 bright runs, strips <= 2 |
+| `patterns-animate` | R2 | chromium | picture | each of nine presets holds at speed 0 (<= 1% of cells over margin 6 in 0.6 s), moves at speed 1 (> 2% in 1 s, or 2 s for a slow breath); pairwise > 2% |
+| `led-controls` | R2 | chromium | picture | brightness 0.4 vs 1.6: luma >= 1.5x; Ember vs Ice red/blue >= 1.5x; hue 0 vs 0.5: > 20% of cells differ, largest channel within 35% |
+| `sound-follows` | R3 | chromium, firefox | picture, state, page | still without sound; switched on by its control; Chromium with a WAV: level span >= 0.5, luma span >= 4, correlation >= 0.6 over 4 s; Firefox: on and > 2% of cells differ from sound off; off again by the control |
+| `sound-unavailable` | R3 | chromium, webkit | page, state, picture | prompts denied / no microphone: status denied, unavailable or error, a notice, sound 0, control unchecked, presets still move |
+| `scenes-differ` | R4 | chromium | picture | void black (largest channel <= 3) > 6 cells from the outline; >= 30 star points (full resolution) in space, 0 in the void; studio's surface under the lamp >= 4 luma over the void's; back to studio matches over the lamp |
+| `drag-turns` | R5 | chromium | picture, state | mouse short, slow (one-pixel), reversal; one finger: yaw falls and > 5% of cells change; back: yaw within 0.01 rad and <= 2% of cells differ |
+| `zoom-inside` | R5 | chromium | picture, state | wheel in until inside: hook inside and lit share >= 0.9; a drag turns the gaze > 0.1 rad inside; wheel out: outside, lit share < 0.6 |
+| `gesture-hygiene` | R5 | chromium | picture, page | drag out of the window, drag from the edge, spread and pinch (one finger lifted first): no sampled frame blank (centre block max > 30), no error, the solid control still answers |
+| `fullscreen` | R6 | chromium | page | button and F key enter and leave (fullscreenElement and aria-pressed) |
+| `hide-controls` | R6 | chromium, webkit | page | hidden: 35 probe points find the canvas, nothing in the root has a box but the notice, the cursor class after 2.3 s; back by H, Escape, double click and (Chromium) double tap |
+| `auto-show` | R7 | chromium | state, picture | period 5 s: a change within 7 s and > 5% of cells differ; setting untouched; a drag pauses it 6 s; resumes within 20 s |
+| `save-still` | R8 | chromium, firefox | the file's bytes | button and S: a PNG named with the solid, the canvas's size, mean within 4 a channel of the canvas's |
+| `link-roundtrip` | R9 | chromium | page, state, picture | changes by controls and gestures are in the address within 1 s; a second page on it has the same settings (0.001) and picture (<= 2% of cells); the copy button puts it on the clipboard |
+| `link-garbage` | R9 | chromium, firefox | state, picture | a malformed address: every linked setting its default, no error, frames, a picture |
+| `one-file` | R10 | file, chromium, firefox, webkit | file bytes, requests, page | one inline script and nothing that loads; from disk no request but itself, no error, a picture; Chromium served: only `/` asked for |
+| `no-webgl2` | R10 | chromium, firefox | page, state | 3D disabled: the message has a box and names WebGL2, the controls are hidden, the hook ready with frames counting, no error |
 
 ## 9. Surprises and discoveries
 
+- **The first picture takes 5 to 20 s, not under 1 s, and WebKit loses the context on
+  the studio** (a defect in `src/render`, T01's; reported, not fixed here). Cold (a fresh
+  browser each), from navigation to the first frame drawn, measured by
+  `.tmp/T06/first.mjs` and `.tmp/T06/stills.mjs` on the built file at 1280x720:
+
+  | Address | Chromium | Firefox | WebKit |
+  |---|---|---|---|
+  | default (studio) | 17.9 s, 18.5 s | 20.3 s, 19.8 s | 19.3 s, 19.4 s: "WebGL: context lost" and "the program for scene studio did not compile: program did not link" twice, picture black |
+  | `e=space` | 11.2 s | | 12.7 s |
+  | `e=void` | 5.0 s | 5.7 s | 5.7 s |
+  | studio with the fixture LED chunk (`dev/fixtures/leds.js`) | 2.8 s | 2.9 s | |
+
+  Chromium's second visit in the same browser is 0.1 s (its program cache); Firefox and
+  WebKit pay it on every visit. Where the time goes: the shader compiler inlines every
+  call. In `src/render/trace.js`, `rnd_edgeLight` has three `led_color` call sites (lines
+  104, 129, 136); `rnd_room` calls `rnd_edgeLight` twice (194, 195); `rnd_room` is reached
+  from `main` inside (248) and from `rnd_glass` (239); `rnd_glass` is called twice from
+  `main` (266, the studio floor's mirror image of the lamp, and 271). So the studio
+  program holds 3 x 2 x 3 = 18 copies of `led_color`, the void (whose `scn_hit` never
+  reports gloss, so line 266 is dropped) 9. The levers are T01's: one `rnd_glass` call
+  site in `main` (choose the ray, then trace once), and one `led_color` call in
+  `rnd_edgeLight` (gather the position, edge and u, then colour once).
+- **Firefox's fake stream is a steady tone** (M1): the sound case there reads "on" and a
+  picture that differs from sound off, as AGENTS.md says.
+- **`url(` in a scan matches `createObjectURL(`**: the one-file scan uses a word boundary.
+- **A near edge's LEDs are behind its frame from outside**: `led-style` samples the
+  farthest edge, seen through the glass. Sampling the nearest edge found no dots at all.
+- **The star count of a small corner varies with the gate's order** (10 in the gate, 24
+  alone, same scale 1): the nebula's dust dims stars and drifts with page time. Counting
+  over both side quarters gives about 210.
+- **The bloom reaches about 40 px past the outline** at 1280x720 and at 640x360 alike, so
+  a margin set in cells fails at the smaller size.
+- For the polish list (looked at, not T06's to change): at 1280x720 the default view cuts
+  the studio's stand base at the bottom edge; at 412x915 with the panel open the sheet
+  covers the lamp's lowest 20 to 25 px; during the 5 to 20 s first compile the page shows
+  the controls over a black canvas with no word that it is starting.
+
 ## 10. Decision log
+
+- **D1 The camera snaps on a show change that moves the view** (source `'show'` touching
+  yaw, pitch, dist, inside or solid). The show cuts at the darkest point of its dip; an
+  eased view would travel for about half a second after the fade comes back. Measured in
+  `auto-show`: 50 ms polling after the cut, the hook's view reads `moving: false`.
+- **D2 Pokes from the controls skip Hide, the show switch and its period.** T05 asks for a
+  poke on any press inside `#psv-ui`; a poke on Hide would pause a show the user is
+  setting up as a display piece for 10 s. T05's own D3 says hiding must not pause it.
+- **D3 The still is drawn with `fade: 1`**: a still taken during the show's dip would
+  otherwise be dark or black.
+- **D4 Copy link writes the address first** and copies `location` without its fragment
+  plus the encoded settings, so a copy made within 250 ms of a change is current. Where
+  the clipboard is refused it tries `execCommand('copy')` on a hidden text area, and then
+  shows a read-only field with the link selected (`#psv-link-field`, removed on blur or
+  after 20 s).
+- **D5 Without WebGL2 neither the controls nor the input nor the show is created** (the
+  demo created the controls and hid them). Nothing on the page then answers a key.
+- **D6 The address is not written while a pointer is down on the picture**; the write is
+  put off by another 250 ms until the pointer lifts (a capture-phase counter on the
+  canvas, reset on window blur).
+- **D7 The frame loop stops on `visibilitychange` to hidden** and restarts with `prev` set
+  to now, so the first `dt` after it is one frame, not the hidden time (it is also capped
+  at 0.1 s). `frame.time` is forced to grow by at least 0.1 ms a frame. The microphone is
+  stopped on `pagehide`.
+- **D8 Sound that drops after it was on** (a track ends: the audio state `error`) sets
+  `sound` back to 0 and tells the UI, checked each frame.
 
 ## 11. Contract change requests
 
 ## 12. Outcomes and retrospective
+
+State at 09:20: everything in the plan of work is done; the gate is NOT green, on one case,
+`webkit.one-file`, which fails on a real defect of the product that is T01's to repair
+(Surprises, first item). The plan stays `in-progress` until a gate run after that repair is
+green; nothing in T06's paths is expected to change for it.
+
+Acceptance (§6), from runs made here:
+
+- `npm run check:task -- T06`: PASSED (22 files, imports, bundle, 5 unit tests).
+- `npm run gate` (09:15 to 09:20): plans 0.1 s, imports 0.1 s, tests 1.2 s (188 passed),
+  build 0.1 s, verify 308.8 s: 30 cases, 29 passed, 1 failed (`webkit.one-file`: "WebGL:
+  context lost", "the program for scene studio did not compile: program did not link",
+  canvas max 0). Total 310.2 s, inside the ten minutes. Per case, Chromium: auto-show
+  27.4, drag-turns 6.3, fullscreen 0.5, gesture-hygiene 4.3, hide-controls 4.3,
+  led-controls 0.8, led-style 0.5, link-garbage 18.3, link-roundtrip 3.2, mirror-depth
+  1.4, no-webgl2 0.7, one-file 0.5, patterns-animate 18.2, save-still 0.6, scenes-differ
+  11.8, solids-draw 0.7, sound-follows 12.5, sound-unavailable 6.3, zoom-inside 5.7;
+  Firefox: link-garbage 20.1, no-webgl2 1.5, one-file 20.1, save-still 5.8, solids-draw
+  6.2, sound-follows 8.3; WebKit: hide-controls 9.1, one-file 93.5 (failed),
+  solids-draw 10.1, sound-unavailable 6.4; file: one-file 0.0. Most of the time is the
+  shader compile (Surprises).
+- The built file is one HTML file: `dist/platonic-solids-viewer.html`, 94,149 bytes
+  (script 92,681).
+- The fault table is complete (§6): 12 faults, 12 caught.
+- Stills of the built product (`.tmp/T06/shots/`), looked at:
+  - first view 1280x720 (studio, panel open at the right): the dodecahedron in strips
+    with its pentagon lattice receding, rainbow neon, the dark frame, the stand's ring
+    base cut by the bottom edge, soft magenta and blue backdrop lights; the panel does not
+    reach the lamp.
+  - first view 412x915 (panel folded): the lamp in the middle, its mirror image in the
+    table below it, the bar at the top; nothing covers the lamp.
+  - void 1280: black round the lamp, a glow only near it. Space 1280: stars and a violet
+    nebula round the lamp. Studio, void and space at 412: the same, readable.
+  - inside the cube in dots 1280: rows of round dots receding into a grid in every
+    direction, large near the eye; inside the dodecahedron 412: the pentagon room to
+    great depth.
+  - controls hidden at both sizes (after 7.5 s): only the picture, the notice faded.
+  - panel open at 412x915: the sheet starts just below the lamp and covers its lowest
+    20 to 25 px (polish list).
+  - icosahedron in dots in the void at both sizes: taken, not described further.
+  - Every one of those pages logged no error or warning and made one request (itself).
+- Time to the first picture, per engine (target under 1 s, §5): 18 s Chromium, 20 s
+  Firefox, 19 s WebKit with the studio (WebKit then fails to link the studio program);
+  5 to 6 s in the void; 11 to 13 s in space. Where the time goes is under Surprises.
+
+Not verified: a real microphone, room or music; full screen's window size (headless);
+the clipboard fallback field (Chromium granted the clipboard, so the field never
+appeared); `pagehide` stopping the microphone and the hidden-tab stop of the loop in a
+browser (only the unit test's stand-in page); a context lost and restored; the copy and
+still in WebKit; two fingers outside Chromium; a phone; how the show looks over a long
+run; the snap on a show change was measured (`moving` false after the cut), not watched
+as motion. Seven cases were not seen failing on a planted fault (§6).
